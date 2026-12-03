@@ -1,0 +1,74 @@
+{
+  "siren_de_alert": {
+    "subtitle": "subtitles.atmos.siren_de_alert",
+    "sounds": [
+      {
+        "name": "atmos:siren_de_alert",
+        "stream": true
+      }
+    ]
+  },
+  "siren_de_all_clear": {
+    "subtitle": "subtitles.atmos.siren_de_all_clear",
+    "sounds": [
+      {
+        "name": "atmos:siren_de_all_clear",
+        "stream": true
+      }
+    ]
+  },
+  "siren_us": {
+    "subtitle": "subtitles.atmos.siren_us",
+    "sounds": [
+      {
+        "name": "atmos:siren_us",
+        "stream": true
+      }
+    ]
+  },
+  "siren_pneumatic_alert": {
+    "subtitle": "subtitles.atmos.siren_pneumatic_alert",
+    "sounds": [
+      {
+        "name": "atmos:siren_pneumatic_alert",
+        "stream": true
+      }
+    ]
+  },
+  "tornado": {
+    "subtitle": "subtitles.atmos.tornado",
+    "sounds": [
+      {
+        "name": "atmos:tornado",
+        "stream": false
+      }
+    ]
+  },
+  "wind": {
+    "subtitle": "subtitles.atmos.wind",
+    "sounds": [
+      {
+        "name": "atmos:wind",
+        "stream": false
+      }
+    ]
+  },
+  "wind_strong": {
+    "subtitle": "subtitles.atmos.wind_strong",
+    "sounds": [
+      {
+        "name": "atmos:wind_strong",
+        "stream": false
+      }
+    ]
+  },
+  "hail": {
+    "subtitle": "subtitles.atmos.hail",
+    "sounds": [
+      {
+        "name": "atmos:hail",
+        "stream": false
+      }
+    ]
+  }
+}

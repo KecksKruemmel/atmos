@@ -1,0 +1,41 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "rotor": "atmos:block/siren_rotor",
+    "particle": "atmos:block/siren_rotor"
+  },
+  "elements": [
+    {
+      "from": [
+        3.5,
+        8.5,
+        3.5
+      ],
+      "to": [
+        12.5,
+        12.5,
+        12.5
+      ],
+      "faces": {
+        "north": {
+          "texture": "#rotor"
+        },
+        "south": {
+          "texture": "#rotor"
+        },
+        "east": {
+          "texture": "#rotor"
+        },
+        "west": {
+          "texture": "#rotor"
+        },
+        "up": {
+          "texture": "#rotor"
+        },
+        "down": {
+          "texture": "#rotor"
+        }
+      }
+    }
+  ]
+}

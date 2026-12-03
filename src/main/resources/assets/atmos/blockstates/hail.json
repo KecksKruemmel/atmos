@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "layers=1": {
+      "model": "atmos:block/hail_1"
+    },
+    "layers=2": {
+      "model": "atmos:block/hail_2"
+    }
+  }
+}

@@ -1,0 +1,13 @@
+.env
+*.key
+credentials*
+node_modules/
+.venv/
+__pycache__/
+.gradle/
+build/
+run/
+out/
+.idea/
+*.iml
+*.bundle

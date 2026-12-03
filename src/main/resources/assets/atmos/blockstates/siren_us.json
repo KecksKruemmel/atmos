@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "powered=false": {
+      "model": "atmos:block/siren_us"
+    },
+    "powered=true": {
+      "model": "atmos:block/siren_us_on"
+    }
+  }
+}

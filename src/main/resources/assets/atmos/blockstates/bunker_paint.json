@@ -1,0 +1,63 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "atmos:block/bunker_paint",
+        "weight": 5
+      },
+      {
+        "model": "atmos:block/bunker_paint",
+        "weight": 5,
+        "y": 90
+      },
+      {
+        "model": "atmos:block/bunker_paint",
+        "weight": 5,
+        "y": 180
+      },
+      {
+        "model": "atmos:block/bunker_paint",
+        "weight": 5,
+        "y": 270
+      },
+      {
+        "model": "atmos:block/bunker_paint_b",
+        "weight": 3
+      },
+      {
+        "model": "atmos:block/bunker_paint_b",
+        "weight": 3,
+        "y": 90
+      },
+      {
+        "model": "atmos:block/bunker_paint_b",
+        "weight": 3,
+        "y": 180
+      },
+      {
+        "model": "atmos:block/bunker_paint_b",
+        "weight": 3,
+        "y": 270
+      },
+      {
+        "model": "atmos:block/bunker_paint_c",
+        "weight": 2
+      },
+      {
+        "model": "atmos:block/bunker_paint_c",
+        "weight": 2,
+        "y": 90
+      },
+      {
+        "model": "atmos:block/bunker_paint_c",
+        "weight": 2,
+        "y": 180
+      },
+      {
+        "model": "atmos:block/bunker_paint_c",
+        "weight": 2,
+        "y": 270
+      }
+    ]
+  }
+}

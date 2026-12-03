@@ -1,0 +1,82 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "atmos:block/bunker_concrete",
+        "weight": 6
+      },
+      {
+        "model": "atmos:block/bunker_concrete",
+        "weight": 6,
+        "y": 90
+      },
+      {
+        "model": "atmos:block/bunker_concrete",
+        "weight": 6,
+        "y": 180
+      },
+      {
+        "model": "atmos:block/bunker_concrete",
+        "weight": 6,
+        "y": 270
+      },
+      {
+        "model": "atmos:block/bunker_concrete_b",
+        "weight": 3
+      },
+      {
+        "model": "atmos:block/bunker_concrete_b",
+        "weight": 3,
+        "y": 90
+      },
+      {
+        "model": "atmos:block/bunker_concrete_b",
+        "weight": 3,
+        "y": 180
+      },
+      {
+        "model": "atmos:block/bunker_concrete_b",
+        "weight": 3,
+        "y": 270
+      },
+      {
+        "model": "atmos:block/bunker_concrete_c",
+        "weight": 2
+      },
+      {
+        "model": "atmos:block/bunker_concrete_c",
+        "weight": 2,
+        "y": 90
+      },
+      {
+        "model": "atmos:block/bunker_concrete_c",
+        "weight": 2,
+        "y": 180
+      },
+      {
+        "model": "atmos:block/bunker_concrete_c",
+        "weight": 2,
+        "y": 270
+      },
+      {
+        "model": "atmos:block/bunker_concrete_d",
+        "weight": 2
+      },
+      {
+        "model": "atmos:block/bunker_concrete_d",
+        "weight": 2,
+        "y": 90
+      },
+      {
+        "model": "atmos:block/bunker_concrete_d",
+        "weight": 2,
+        "y": 180
+      },
+      {
+        "model": "atmos:block/bunker_concrete_d",
+        "weight": 2,
+        "y": 270
+      }
+    ]
+  }
+}

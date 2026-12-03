@@ -1,0 +1,15 @@
+{
+	"schemaVersion": 1,
+	"id": "atmos-gametest",
+	"version": "1.0.0",
+	"name": "Atmos game tests",
+	"environment": "client",
+	"entrypoints": {
+		"fabric-client-gametest": [
+			"de.keckskruemmel.atmos.test.AtmosClientTest"
+		]
+	},
+	"depends": {
+		"atmos": "*"
+	}
+}

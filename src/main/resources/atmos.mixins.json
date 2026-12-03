@@ -1,0 +1,15 @@
+{
+  "required": true,
+  "package": "de.keckskruemmel.atmos.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "mixins": [
+    "BiomeSeasonMixin",
+    "FireRainMixin",
+    "FlowingFluidMixin",
+    "ServerLevelRainMixin",
+    "ServerRainMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

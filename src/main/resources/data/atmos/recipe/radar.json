@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "redstone",
+  "pattern": [
+    " Q ",
+    "ICI",
+    "IRI"
+  ],
+  "key": {
+    "Q": "minecraft:quartz_block",
+    "I": "minecraft:iron_ingot",
+    "C": "minecraft:compass",
+    "R": "minecraft:redstone_block"
+  },
+  "result": {
+    "id": "atmos:radar",
+    "count": 1
+  }
+}

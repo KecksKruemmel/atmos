@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "atmos:block/water_canister"
+    },
+    "facing=east": {
+      "model": "atmos:block/water_canister",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "atmos:block/water_canister",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "atmos:block/water_canister",
+      "y": 270
+    }
+  }
+}

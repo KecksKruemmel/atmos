@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "redstone",
+  "pattern": [
+    "QQQ",
+    "INI",
+    "IRI"
+  ],
+  "key": {
+    "Q": "minecraft:quartz",
+    "I": "minecraft:iron_ingot",
+    "N": "minecraft:note_block",
+    "R": "minecraft:comparator"
+  },
+  "result": {
+    "id": "atmos:siren_pneumatic",
+    "count": 1
+  }
+}

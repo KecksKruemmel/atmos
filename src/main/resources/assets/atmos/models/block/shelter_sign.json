@@ -1,0 +1,22 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "particle": "atmos:block/shelter_sign",
+    "sign": "atmos:block/shelter_sign",
+    "back": "atmos:block/siren_metal"
+  },
+  "elements": [
+    {
+      "from": [1, 1, 15],
+      "to": [15, 15, 16],
+      "faces": {
+        "north": {"uv": [1, 1, 15, 15], "texture": "#sign"},
+        "south": {"uv": [1, 1, 15, 15], "texture": "#back", "cullface": "south"},
+        "east": {"uv": [0, 1, 1, 15], "texture": "#back"},
+        "west": {"uv": [15, 1, 16, 15], "texture": "#back"},
+        "up": {"uv": [1, 0, 15, 1], "texture": "#back"},
+        "down": {"uv": [1, 15, 15, 16], "texture": "#back"}
+      }
+    }
+  ]
+}

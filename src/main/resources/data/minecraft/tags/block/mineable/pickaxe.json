@@ -1,0 +1,19 @@
+{
+  "values": [
+    "atmos:siren",
+    "atmos:siren_us",
+    "atmos:siren_pneumatic",
+    "atmos:radar",
+    "atmos:bunker_concrete",
+    "atmos:bunker_paint",
+    "atmos:bunker_concrete_floor",
+    "atmos:bunker_hazard_stripe",
+    "atmos:steel_shelf",
+    "atmos:water_canister",
+    "atmos:bunker_lamp",
+    "atmos:ventilation_unit",
+    "atmos:blast_door",
+    "atmos:exit_sign",
+    "atmos:first_aid_cabinet"
+  ]
+}

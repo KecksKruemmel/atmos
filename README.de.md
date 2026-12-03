@@ -1,12 +1,29 @@
-# Atmos: Weather
+<p align="center">
+  <img src="src/main/resources/assets/atmos/icon.png" alt="" width="128">
+</p>
 
-Eine Fabric-Mod, die das An/Aus-Wetter von Minecraft durch Wetter ersetzt, das sich wirklich bewegt. Hochs und Tiefs ziehen über die Welt, Fronten bringen Regen mit, und ein Gewitter am Horizont kann in fünf Minuten bei dir sein oder knapp vorbeiziehen.
+<h1 align="center">Atmos: Weather</h1>
 
-[English version](README.md)
+<p align="center">Eine Fabric-Mod, die das An/Aus-Wetter von Minecraft durch Wetter ersetzt, das sich wirklich bewegt: Fronten, örtlicher Regen, Gewitter, Tornados, Hagel, Blizzards, Hurrikans, Jahreszeiten und Nether-Stürme.</p>
 
-![Tornado über einer Ebene](docs/images/tornado.png)
+<p align="center">
+  <a href="https://modrinth.com/mod/atmos-weather"><img alt="Modrinth" src="https://img.shields.io/badge/Download_auf-Modrinth-1bd96a?style=for-the-badge&logo=modrinth&logoColor=white"></a>
+  <a href="https://www.curseforge.com/minecraft/mc-mods/atmos-weather"><img alt="CurseForge" src="https://img.shields.io/badge/Download_auf-CurseForge-f16436?style=for-the-badge&logo=curseforge&logoColor=white"></a>
+  <a href="https://github.com/KecksKruemmel/atmos/releases/latest"><img alt="GitHub" src="https://img.shields.io/badge/Download_auf-GitHub-24292e?style=for-the-badge&logo=github&logoColor=white"></a>
+</p>
 
-Minecraft 1.21.11 · Fabric · LGPL-3.0
+<p align="center">
+  <img alt="Minecraft" src="https://img.shields.io/badge/Minecraft-1.21.11-5b8731">
+  <img alt="Fabric" src="https://img.shields.io/badge/Loader-Fabric-dbd0b4">
+  <a href="LICENSE"><img alt="License" src="https://img.shields.io/badge/License-LGPL--3.0-blue"></a>
+  <a href="https://github.com/KecksKruemmel/atmos/releases"><img alt="Downloads" src="https://img.shields.io/github/downloads/KecksKruemmel/atmos/total?label=GitHub%20downloads"></a>
+</p>
+
+<p align="center"><a href="README.md">English version</a></p>
+
+<p align="center">
+  <img src="docs/images/tornado.png" alt="Tornado über einer Ebene">
+</p>
 
 ## Was die Mod macht
 

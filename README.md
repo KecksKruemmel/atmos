@@ -1,12 +1,29 @@
-# Atmos: Weather
+<p align="center">
+  <img src="src/main/resources/assets/atmos/icon.png" alt="" width="128">
+</p>
 
-A Fabric mod that replaces Minecraft's on/off weather with weather that actually moves. Highs and lows drift across the world, fronts drag rain behind them, and a thunderstorm you can see on the horizon might reach you in five minutes or miss you completely.
+<h1 align="center">Atmos: Weather</h1>
 
-[Deutsche Version](README.de.md)
+<p align="center">A Fabric mod that replaces Minecraft's on/off weather with weather that actually moves: fronts, local rain, thunderstorms, tornadoes, hail, blizzards, hurricanes, seasons and Nether storms.</p>
 
-![Tornado crossing a plain](docs/images/tornado.png)
+<p align="center">
+  <a href="https://modrinth.com/mod/atmos-weather"><img alt="Modrinth" src="https://img.shields.io/badge/Download_on-Modrinth-1bd96a?style=for-the-badge&logo=modrinth&logoColor=white"></a>
+  <a href="https://www.curseforge.com/minecraft/mc-mods/atmos-weather"><img alt="CurseForge" src="https://img.shields.io/badge/Download_on-CurseForge-f16436?style=for-the-badge&logo=curseforge&logoColor=white"></a>
+  <a href="https://github.com/KecksKruemmel/atmos/releases/latest"><img alt="GitHub" src="https://img.shields.io/badge/Download_on-GitHub-24292e?style=for-the-badge&logo=github&logoColor=white"></a>
+</p>
 
-Minecraft 1.21.11 · Fabric · LGPL-3.0
+<p align="center">
+  <img alt="Minecraft" src="https://img.shields.io/badge/Minecraft-1.21.11-5b8731">
+  <img alt="Fabric" src="https://img.shields.io/badge/Loader-Fabric-dbd0b4">
+  <a href="LICENSE"><img alt="License" src="https://img.shields.io/badge/License-LGPL--3.0-blue"></a>
+  <a href="https://github.com/KecksKruemmel/atmos/releases"><img alt="Downloads" src="https://img.shields.io/github/downloads/KecksKruemmel/atmos/total?label=GitHub%20downloads"></a>
+</p>
+
+<p align="center"><a href="README.de.md">Deutsche Version</a></p>
+
+<p align="center">
+  <img src="docs/images/tornado.png" alt="Tornado crossing a plain">
+</p>
 
 ## What it does
 

@@ -122,32 +122,6 @@ def bottom():
     return img
 
 
-def icon():
-    s = 128
-    img = Image.new("RGBA", (s, s))
-    d = ImageDraw.Draw(img)
-    for y in range(s):
-        t = y / s
-        d.line([0, y, s, y], fill=(int(40 + 50 * t), int(48 + 52 * t), int(62 + 40 * t), 255))
-    for i in range(26):
-        x, y, r = rnd.randint(-10, 138), rnd.randint(-6, 34), rnd.randint(14, 30)
-        g = rnd.randint(52, 80)
-        d.ellipse([x - r, y - r // 2, x + r, y + r // 2], fill=(g, g + 4, g + 12, 255))
-    for y in range(28, 118):
-        t = (y - 28) / 90
-        w = 26 * (1 - t) ** 1.6 + 3
-        cx = 64 + 10 * math.sin(t * 3.2)
-        shade = int(150 - 60 * t)
-        d.ellipse([cx - w, y - 2, cx + w, y + 2], fill=(shade, shade, shade + 6, 255))
-    d.rectangle([0, 116, s, s], fill=(52, 86, 44, 255))
-    for i in range(60):
-        a = rnd.random() * math.tau
-        r = 8 + rnd.random() * 22
-        x, y = 64 + math.cos(a) * r, 114 + math.sin(a) * r * 0.25
-        d.ellipse([x - 3, y - 2, x + 3, y + 2], fill=(110, 92, 72, 255))
-    return img
-
-
 tex = f"{out}/textures/block"
 textures = {
     "siren_metal": metal(),
@@ -165,7 +139,6 @@ textures = {
 }
 for name, img in textures.items():
     img.save(f"{tex}/{name}.png")
-icon().save(f"{out}/icon.png")
 for name, img in {"siren_stator": stator(), "siren_rotor": rotor()}.items():
     img.save(f"{tex}/{name}.png")
 

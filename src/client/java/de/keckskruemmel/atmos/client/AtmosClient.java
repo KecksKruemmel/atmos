@@ -34,6 +34,7 @@ import org.lwjgl.glfw.GLFW;
 
 public class AtmosClient implements ClientModInitializer {
 	private static final double DEBRIS_RANGE = 160;
+	private static final boolean IRIS = net.fabricmc.loader.api.FabricLoader.getInstance().isModLoaded("iris");
 	private static final int TORNADO_LOOP = 150;
 	private static final KeyMapping SETTINGS = KeyBindingHelper.registerKeyBinding(
 			new KeyMapping("key.atmos.settings", GLFW.GLFW_KEY_K, KeyMapping.Category.register(Atmos.id("main"))));
@@ -72,6 +73,9 @@ public class AtmosClient implements ClientModInitializer {
 		BlockEntityRendererRegistry.register(Atmos.SIREN_ENTITY, context -> new SirenHeadRenderer());
 		SirenBlockEntity.clientTick = SirenSound::tick;
 		BlockRenderLayerMap.putBlock(Atmos.SIREN, ChunkSectionLayer.CUTOUT);
+		if (IRIS) {
+			IrisCompat.init();
+		}
 		ClientPlayConnectionEvents.JOIN.register((handler, sender, client) -> UpdateCheck.onJoin(client));
 		ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> {
 			ClientWeather.reset();
@@ -83,6 +87,7 @@ public class AtmosClient implements ClientModInitializer {
 			if (!clouds && !TornadoRenderer.anythingToDraw()) {
 				return;
 			}
+			TornadoRenderer.reach = IRIS ? IrisCompat.reach() : Double.POSITIVE_INFINITY;
 			Vec3 camera = context.worldState().cameraRenderState.pos;
 			PoseStack matrices = context.matrices();
 			matrices.pushPose();

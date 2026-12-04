@@ -1385,6 +1385,9 @@ public class AtmosClientTest implements FabricClientGameTest {
 		sp.getServer().runCommand("execute as @p at @p run atmos storm");
 		sp.getServer().runCommand("execute as @p at @p run atmos supercell");
 		context.waitTicks(100);
+		long base = System.nanoTime();
+		context.waitTicks(120);
+		System.out.printf("[atmos-test] radar scale none: %.2f ms per frame%n", (System.nanoTime() - base) / 120 / 1e6);
 		for (int scale : new int[]{32, 8}) {
 			sp.getServer().runOnServer(server -> {
 				var player = server.getPlayerList().getPlayers().get(0);
@@ -1394,6 +1397,18 @@ public class AtmosClientTest implements FabricClientGameTest {
 			});
 			context.waitForScreen(RadarScreen.class);
 			context.waitTicks(10);
+			long start = System.nanoTime();
+			context.waitTicks(120);
+			double frameMs = (System.nanoTime() - start) / 120 / 1e6;
+			double serverMs = sp.getServer().computeOnServer(server -> {
+				var player = server.getPlayerList().getPlayers().get(0);
+				long t = System.nanoTime();
+				for (int i = 0; i < 10; i++) {
+					WeatherManager.radar(server.overworld(), player.blockPosition().offset(2, 0, 0), scale, false, false);
+				}
+				return (System.nanoTime() - t) / 10 / 1e6;
+			});
+			System.out.printf("[atmos-test] radar scale %d: %.2f ms per frame, %.2f ms per server update%n", scale, frameMs, serverMs);
 			context.takeScreenshot("atmos_radar_" + scale);
 			context.setScreen(() -> null);
 			context.waitTicks(5);
@@ -1402,6 +1417,9 @@ public class AtmosClientTest implements FabricClientGameTest {
 
 	@Override
 	public void runTest(ClientGameTestContext context) {
+		if (System.getenv("ATMOS_SHADERS") != null) {
+			return;
+		}
 		fieldLogic();
 		try (TestSingleplayerContext sp = context.worldBuilder().create()) {
 			sp.getClientWorld().waitForChunksRender();

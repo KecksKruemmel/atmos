@@ -199,15 +199,38 @@ public class RadarScreen extends Screen {
 		return top + mapPx / 2 + (int) Math.round((wz - data.cz()) * pixelsPerBlock());
 	}
 
-	private static void line(GuiGraphics g, int x0, int y0, int x1, int y1, int w, int color, int dash) {
-		int steps = Math.max(Math.abs(x1 - x0), Math.abs(y1 - y0));
-		for (int i = 0; i <= steps; i++) {
-			if (dash > 0 && (i / dash) % 2 == 1) {
-				continue;
+	private void line(GuiGraphics g, int x0, int y0, int x1, int y1, int w, int color, int dash) {
+		double dx = x1 - x0, dy = y1 - y0, t0 = 0, t1 = 1;
+		double[] p = {-dx, dx, -dy, dy}, q = {x0 - left, left + mapPx - x0, y0 - top, top + mapPx - y0};
+		for (int i = 0; i < 4; i++) {
+			if (p[i] == 0) {
+				if (q[i] < 0) {
+					return;
+				}
+			} else if (p[i] < 0) {
+				t0 = Math.max(t0, q[i] / p[i]);
+			} else {
+				t1 = Math.min(t1, q[i] / p[i]);
 			}
-			int x = x0 + (steps == 0 ? 0 : (x1 - x0) * i / steps), y = y0 + (steps == 0 ? 0 : (y1 - y0) * i / steps);
-			g.fill(x, y, x + w, y + w, color);
 		}
+		if (t0 > t1) {
+			return;
+		}
+		double len = Math.hypot(dx, dy), from = t0 * len, to = t1 * len;
+		g.pose().pushMatrix();
+		g.pose().translate(x0, y0);
+		g.pose().rotate((float) Math.atan2(dy, dx));
+		if (dash <= 0) {
+			g.fill((int) from, 0, (int) to + 1, w, color);
+		} else {
+			for (double d = Math.floor(from / (dash * 2)) * dash * 2; d < to; d += dash * 2) {
+				int a = (int) Math.max(d, from), b = (int) Math.min(d + dash, to + 1);
+				if (b > a) {
+					g.fill(a, 0, b, w, color);
+				}
+			}
+		}
+		g.pose().popMatrix();
 	}
 
 	@Override
@@ -246,11 +269,11 @@ public class RadarScreen extends Screen {
 		}
 		for (int d = step; d <= radius * 1.42; d += step) {
 			int r = (int) Math.round(d * pixelsPerBlock());
-			int points = Math.max(90, r * 3);
-			for (int i = 0; i < points; i += 2) {
-				double a = i * Math.PI * 2 / points;
-				int x = cx + (int) Math.round(Math.cos(a) * r), y = cy + (int) Math.round(Math.sin(a) * r);
-				g.fill(x, y, x + 1, y + 1, RING);
+			int dashes = Math.max(24, (int) (r * Math.PI / 4));
+			for (int i = 0; i < dashes; i++) {
+				double a = i * Math.PI * 2 / dashes, b = (i + 0.2) * Math.PI * 2 / dashes;
+				line(g, cx + (int) Math.round(Math.cos(a) * r), cy + (int) Math.round(Math.sin(a) * r),
+						cx + (int) Math.round(Math.cos(b) * r), cy + (int) Math.round(Math.sin(b) * r), 1, RING, 0);
 			}
 			String label = d >= 1000 ? (d / 1000.0 == Math.floor(d / 1000.0) ? (d / 1000) + " km" : String.format("%.1f km", d / 1000.0)) : d + " m";
 			g.drawString(font, label, cx + (int) (r * 0.71) + 2, cy - (int) (r * 0.71) - 9, LABEL, false);

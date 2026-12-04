@@ -6,7 +6,8 @@
 	"environment": "client",
 	"entrypoints": {
 		"fabric-client-gametest": [
-			"de.keckskruemmel.atmos.test.AtmosClientTest"
+			"de.keckskruemmel.atmos.test.AtmosClientTest",
+			"de.keckskruemmel.atmos.test.AtmosShaderTest"
 		]
 	},
 	"depends": {

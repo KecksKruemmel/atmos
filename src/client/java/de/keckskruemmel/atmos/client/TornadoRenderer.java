@@ -33,7 +33,7 @@ import java.util.function.Consumer;
 public final class TornadoRenderer {
 	private static final int RINGS = 40, SEGMENTS = 36;
 	private static final double MAX_DISTANCE = 900;
-	private static final RenderPipeline PIPELINE = RenderPipeline.builder()
+	static final RenderPipeline PIPELINE = RenderPipeline.builder()
 			.withLocation(Identifier.fromNamespaceAndPath(Atmos.MOD_ID, "pipeline/storm"))
 			.withUniform("DynamicTransforms", UniformType.UNIFORM_BUFFER)
 			.withUniform("Projection", UniformType.UNIFORM_BUFFER)
@@ -51,6 +51,7 @@ public final class TornadoRenderer {
 	private static final RenderType RAIN = type("rain_curtain", true);
 	static final RenderType BASE = type("cloud_base", true);
 	private static double ambient = 1, visibility = 2500;
+	static double reach = Double.POSITIVE_INFINITY;
 
 	private record Shell(double scale, double alpha, double spin, double lumps, int seed) {
 	}
@@ -393,8 +394,10 @@ public final class TornadoRenderer {
 	}
 
 	static void vertex(VertexConsumer buf, Matrix4f pose, float x, float y, float z, float u, float v, int argb) {
-		double haze = Math.exp(-Math.sqrt(x * x + y * y + z * z) / visibility);
-		buf.addVertex(pose, x, y, z).setUv(u, v).setColor(clamp((argb >> 16 & 0xFF) * ambient), clamp((argb >> 8 & 0xFF) * ambient),
+		double dist = Math.sqrt(x * x + y * y + z * z);
+		double haze = Math.exp(-dist / visibility);
+		float k = dist > reach ? (float) (reach / dist) : 1;
+		buf.addVertex(pose, x * k, y * k, z * k).setUv(u, v).setColor(clamp((argb >> 16 & 0xFF) * ambient), clamp((argb >> 8 & 0xFF) * ambient),
 				clamp((argb & 0xFF) * ambient), (int) ((argb >>> 24) * haze));
 	}
 

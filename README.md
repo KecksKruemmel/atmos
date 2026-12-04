@@ -96,7 +96,7 @@ Keys for `set`: `tornados`, `destruction`, `repair`, `hail`, `fog`, `blizzard`, 
 
 ## Installing
 
-You need Minecraft 1.21.11, the [Fabric Loader](https://fabricmc.net/use/) and [Fabric API](https://modrinth.com/mod/fabric-api). Drop the jar into your `mods` folder next to Fabric API. [Mod Menu](https://modrinth.com/mod/modmenu) is optional. The mod has to be on the server and on the client.
+You need Minecraft 1.21.11, the [Fabric Loader](https://fabricmc.net/use/) and [Fabric API](https://modrinth.com/mod/fabric-api). Drop the jar into your `mods` folder next to Fabric API. [Mod Menu](https://modrinth.com/mod/modmenu) is optional. The mod has to be on the server and on the client. Shader packs work through [Iris](https://modrinth.com/mod/iris). A chat message tells you when a new version is out.
 
 ## Building
 

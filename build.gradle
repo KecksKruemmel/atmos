@@ -46,6 +46,10 @@ tasks.matching { it.name == "runClientGameTest" }.configureEach {
 
 repositories {
 	maven { url = 'https://maven.terraformersmc.com/releases/' }
+	exclusiveContent {
+		forRepository { maven { url = 'https://api.modrinth.com/maven' } }
+		filter { includeGroup 'maven.modrinth' }
+	}
 }
 
 dependencies {
@@ -54,6 +58,14 @@ dependencies {
 	modImplementation "net.fabricmc:fabric-loader:${project.loader_version}"
 	modImplementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_api_version}"
 	modCompileOnly "com.terraformersmc:modmenu:17.0.1"
+	modCompileOnly "maven.modrinth:iris:1.10.8+1.21.11-fabric"
+	if (project.hasProperty("shaders")) {
+		modLocalRuntime "maven.modrinth:iris:1.10.8+1.21.11-fabric"
+		modLocalRuntime "maven.modrinth:sodium:mc1.21.11-0.8.14-fabric"
+		localRuntime "org.anarres:jcpp:1.4.14"
+		localRuntime "io.github.douira:glsl-transformer:3.0.0-pre3"
+		localRuntime "org.antlr:antlr4-runtime:4.13.1"
+	}
 }
 
 processResources {

@@ -139,5 +139,7 @@
   "atmos.command.nether.not_here": "Nether storms only happen in the Nether",
   "atmos.setting.nether_weather": "Nether weather",
   "atmos.setting.nether_weather.tooltip": "Ash storms over the basalt deltas, ember rain over the wastes, spore drifts in the fungus forests, soul storms in the soul sand valleys. Mild: only sight and sound. Realistic: ash slows and makes you cough without a helmet, embers set you alight, spores make you dizzy or blind, soul storms weaken. A roof of rock above protects.",
-  "atmos.radar.product": "Base reflectivity · 0.5° sweep"
+  "atmos.radar.product": "Base reflectivity · 0.5° sweep",
+  "atmos.update.available": "Atmos: Weather %s is available (you have %s).",
+  "atmos.update.download": "[Download]"
 }

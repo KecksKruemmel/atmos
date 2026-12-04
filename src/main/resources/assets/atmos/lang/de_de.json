@@ -139,5 +139,7 @@
   "atmos.command.nether.not_here": "Nether-Stürme gibt es nur im Nether",
   "atmos.setting.nether_weather": "Nether-Wetter",
   "atmos.setting.nether_weather.tooltip": "Aschestürme über den Basaltdeltas, Glutregen über der Ödnis, Sporenflug in den Pilzwäldern, Seelenstürme in den Seelensandtälern. Abgeschwächt: nur Sicht und Geräusch. Realistisch: Asche bremst und lässt dich ohne Helm husten, Glut setzt dich in Brand, Sporen machen schwindlig oder blind, Seelenstürme schwächen. Ein Felsdach darüber schützt.",
-  "atmos.radar.product": "Reflektivität · Strahl 0,5°"
+  "atmos.radar.product": "Reflektivität · Strahl 0,5°",
+  "atmos.update.available": "Atmos: Weather %s ist verfügbar (du hast %s).",
+  "atmos.update.download": "[Herunterladen]"
 }

@@ -72,6 +72,7 @@ public class AtmosClient implements ClientModInitializer {
 		BlockEntityRendererRegistry.register(Atmos.SIREN_ENTITY, context -> new SirenHeadRenderer());
 		SirenBlockEntity.clientTick = SirenSound::tick;
 		BlockRenderLayerMap.putBlock(Atmos.SIREN, ChunkSectionLayer.CUTOUT);
+		ClientPlayConnectionEvents.JOIN.register((handler, sender, client) -> UpdateCheck.onJoin(client));
 		ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> {
 			ClientWeather.reset();
 			NetherClient.reset();

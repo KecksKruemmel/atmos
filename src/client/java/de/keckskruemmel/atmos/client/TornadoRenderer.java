@@ -397,8 +397,12 @@ public final class TornadoRenderer {
 		double dist = Math.sqrt(x * x + y * y + z * z);
 		double haze = Math.exp(-dist / visibility);
 		float k = dist > reach ? (float) (reach / dist) : 1;
+		double alpha = (argb >>> 24) * haze;
+		if (reach < Double.POSITIVE_INFINITY) {
+			alpha = Math.min(255, alpha * 2);
+		}
 		buf.addVertex(pose, x * k, y * k, z * k).setUv(u, v).setColor(clamp((argb >> 16 & 0xFF) * ambient), clamp((argb >> 8 & 0xFF) * ambient),
-				clamp((argb & 0xFF) * ambient), (int) ((argb >>> 24) * haze));
+				clamp((argb & 0xFF) * ambient), (int) alpha);
 	}
 
 	static double hash(long id, int i, int salt) {

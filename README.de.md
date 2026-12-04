@@ -96,7 +96,7 @@ Namen für `set`: `tornados`, `destruction`, `repair`, `hail`, `fog`, `blizzard`
 
 ## Installation
 
-Du brauchst Minecraft 1.21.11, den [Fabric Loader](https://fabricmc.net/use/) und die [Fabric API](https://modrinth.com/mod/fabric-api). Die Jar kommt zusammen mit der Fabric API in den `mods`-Ordner. [Mod Menu](https://modrinth.com/mod/modmenu) ist optional. Die Mod muss auf dem Server und auf dem Client installiert sein. Shaderpacks laufen über [Iris](https://modrinth.com/mod/iris). Gibt es eine neue Version, sagt dir eine Chatmeldung Bescheid.
+Du brauchst Minecraft 1.21.11, den [Fabric Loader](https://fabricmc.net/use/) und die [Fabric API](https://modrinth.com/mod/fabric-api). Die Jar kommt zusammen mit der Fabric API in den `mods`-Ordner. [Mod Menu](https://modrinth.com/mod/modmenu) ist optional. Die Mod muss auf dem Server und auf dem Client installiert sein. Shaderpacks laufen über [Iris](https://modrinth.com/mod/iris). Complementary zeichnet zusätzlich eigene Blockwolken; die lassen sich unter Atmosphere, Clouds, Cloud Style abschalten, wenn du nur die Atmos-Wolken willst. Gibt es eine neue Version, sagt dir eine Chatmeldung Bescheid.
 
 ## Selbst bauen
 

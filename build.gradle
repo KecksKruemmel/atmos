@@ -1,87 +1,73 @@
-buildscript {
-	repositories {
-		maven { url = 'https://maven.fabricmc.net/' }
-		mavenCentral()
-	}
-	dependencies {
-		classpath "net.fabricmc:fabric-loom:${loom_version}"
-	}
+plugins {
+    id 'eclipse'
+    id 'idea'
+    id 'net.minecraftforge.gradle' version '[6.0.24,6.2)'
+    id 'org.spongepowered.mixin' version '0.7.38'
 }
 
-apply plugin: 'net.fabricmc.fabric-loom-remap'
+version = "${mod_version}+forge-${minecraft_version}"
+group = maven_group
+base { archivesName = 'atmos' }
+jarJar.enable()
 
-version = "${project.mod_version}+${project.minecraft_version}"
-group = project.maven_group
+java.toolchain.languageVersion = JavaLanguageVersion.of(17)
 
-base {
-	archivesName = project.archives_base_name
+minecraft {
+    mappings channel: 'official', version: minecraft_version
+    copyIdeResources = true
+    accessTransformer = file('src/main/resources/META-INF/accesstransformer.cfg')
+    runs {
+        configureEach {
+            workingDirectory project.file('run')
+            property 'forge.logging.console.level', 'info'
+            property 'mixin.env.remapRefMap', 'true'
+            property 'mixin.env.refMapRemappingFile', "${projectDir}/build/createSrgToMcp/output.srg"
+            mods { atmos { source sourceSets.main } }
+        }
+        client {}
+        server { args '--nogui' }
+    }
 }
 
-loom {
-	splitEnvironmentSourceSets()
-	accessWidenerPath = file("src/main/resources/atmos.accesswidener")
-
-	mods {
-		"atmos" {
-			sourceSet sourceSets.main
-			sourceSet sourceSets.client
-		}
-	}
-}
-
-fabricApi {
-	configureTests {
-		createSourceSet = true
-		modId = "atmos-gametest"
-		enableGameTests = false
-		enableClientGameTests = true
-		eula = true
-		clearRunDirectory = true
-	}
-}
-
-tasks.matching { it.name == "runClientGameTest" }.configureEach {
-	systemProperty "fabric.client.gametest.disableNetworkSynchronizer", "true"
+mixin {
+    add sourceSets.main, 'atmos.refmap.json'
+    config 'atmos.mixins.json'
+    config 'atmos.client.mixins.json'
 }
 
 repositories {
-	maven { url = 'https://maven.terraformersmc.com/releases/' }
-	exclusiveContent {
-		forRepository { maven { url = 'https://api.modrinth.com/maven' } }
-		filter { includeGroup 'maven.modrinth' }
-	}
+    maven { url = 'https://maven.minecraftforge.net/' }
 }
 
 dependencies {
-	minecraft "com.mojang:minecraft:${project.minecraft_version}"
-	mappings loom.officialMojangMappings()
-	modImplementation "net.fabricmc:fabric-loader:${project.loader_version}"
-	modImplementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_api_version}"
-	modCompileOnly "com.terraformersmc:modmenu:17.0.1"
-	modCompileOnly "maven.modrinth:iris:1.10.8+1.21.11-fabric"
-	if (project.hasProperty("shaders")) {
-		modLocalRuntime "maven.modrinth:iris:1.10.8+1.21.11-fabric"
-		modLocalRuntime "maven.modrinth:sodium:mc1.21.11-0.8.14-fabric"
-		localRuntime "org.anarres:jcpp:1.4.14"
-		localRuntime "io.github.douira:glsl-transformer:3.0.0-pre3"
-		localRuntime "org.antlr:antlr4-runtime:4.13.1"
-	}
+    minecraft "net.minecraftforge:forge:${minecraft_version}-${forge_version}"
+    annotationProcessor 'org.spongepowered:mixin:0.8.5:processor'
+    compileOnly(annotationProcessor('io.github.llamalad7:mixinextras-common:0.4.1'))
+    implementation('io.github.llamalad7:mixinextras-forge:0.4.1')
+    jarJar('io.github.llamalad7:mixinextras-forge:0.4.1') { jarJar.ranged(it, '[0.4.1,)') }
 }
 
 processResources {
-	inputs.property "version", project.mod_version
-	filesMatching("fabric.mod.json") {
-		expand "version": project.mod_version
-	}
+    inputs.property 'version', mod_version
+    filesMatching('META-INF/mods.toml') { expand 'version': mod_version }
 }
 
-tasks.withType(JavaCompile).configureEach {
-	it.options.release = 21
-	it.options.encoding = "UTF-8"
+jar {
+    manifest {
+        attributes([
+            'Specification-Title'   : 'atmos',
+            'Specification-Vendor'  : 'KecksKruemmel',
+            'Implementation-Title'  : 'Atmos: Weather',
+            'Implementation-Version': mod_version,
+            'MixinConfigs'          : 'atmos.mixins.json,atmos.client.mixins.json'
+        ])
+    }
+    finalizedBy 'reobfJar'
 }
 
-java {
-	withSourcesJar()
-	sourceCompatibility = JavaVersion.VERSION_21
-	targetCompatibility = JavaVersion.VERSION_21
-}
+tasks.jarJar { archiveClassifier = '' }
+jar { archiveClassifier = 'slim' }
+reobf { jarJar {} }
+tasks.jarJar.finalizedBy('reobfJarJar')
+
+tasks.withType(JavaCompile).configureEach { options.encoding = 'UTF-8'; options.compilerArgs += ['-Xmaxerrs', '3000'] }

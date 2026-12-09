@@ -65,7 +65,7 @@ public final class Season {
 		}
 		BlockPos top = level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING, pos);
 		Biome biome = level.getBiome(top).value();
-		if (biome.getBaseTemperature() <= SNOW_BELOW || !biome.warmEnoughToRain(top, level.getSeaLevel())) {
+		if (biome.getBaseTemperature() <= SNOW_BELOW || !biome.warmEnoughToRain(top)) {
 			return;
 		}
 		BlockPos at = level.getBlockState(top).is(Blocks.SNOW) ? top : top.below();

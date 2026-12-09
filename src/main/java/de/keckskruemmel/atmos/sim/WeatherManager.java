@@ -6,7 +6,6 @@ import java.util.List;
 import de.keckskruemmel.atmos.net.CloudPayload;
 import de.keckskruemmel.atmos.net.RadarPayload;
 import de.keckskruemmel.atmos.net.WeatherSyncPayload;
-import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.MinecraftServer;
@@ -16,7 +15,6 @@ import net.minecraft.tags.BiomeTags;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LightningBolt;
 import net.minecraft.world.entity.LivingEntity;
@@ -329,7 +327,7 @@ public final class WeatherManager {
 			e.setDeltaMovement(v);
 			e.hurtMarked = true;
 			if (e instanceof LivingEntity && d < r * 0.6 && now % 20 == 0) {
-				e.hurtServer(level, level.damageSources().generic(), 1 + ef);
+				e.hurt(level.damageSources().generic(), 1 + ef);
 			}
 		}
 	}
@@ -419,9 +417,9 @@ public final class WeatherManager {
 			if (!level.hasChunkAt(pos)) {
 				continue;
 			}
-			LightningBolt bolt = EntityType.LIGHTNING_BOLT.create(level, EntitySpawnReason.EVENT);
+			LightningBolt bolt = EntityType.LIGHTNING_BOLT.create(level);
 			if (bolt != null) {
-				bolt.snapTo(Vec3.atBottomCenterOf(new BlockPos(x, level.getHeight(Heightmap.Types.MOTION_BLOCKING, x, z), z)));
+				bolt.moveTo(Vec3.atBottomCenterOf(new BlockPos(x, level.getHeight(Heightmap.Types.MOTION_BLOCKING, x, z), z)));
 				level.addFreshEntity(bolt);
 			}
 		}
@@ -470,14 +468,14 @@ public final class WeatherManager {
 				}
 			}
 			double len = Math.sqrt(w[0] * w[0] + w[1] * w[1]) + 0.01;
-			ServerPlayNetworking.send(p, new WeatherSyncPayload((float) snap.precip(x, z), (float) snap.thunder(x, z),
+			de.keckskruemmel.atmos.net.AtmosNet.send(p, new WeatherSyncPayload((float) snap.precip(x, z), (float) snap.thunder(x, z),
 					(float) (w[0] + w[0] / len * g), (float) (w[1] + w[1] / len * g), st.on(Setting.HAIL) ? (float) snap.hail(x, z) : 0,
 					(float) FogModel.density(st, level, snap, p), near, Season.serverYear));
 			if (level.getGameTime() % CLOUD_SYNC == 0) {
-				ServerPlayNetworking.send(p, clouds(snap, x, z));
+				de.keckskruemmel.atmos.net.AtmosNet.send(p, clouds(snap, x, z));
 			}
 			if (level.getGameTime() % 20 == 0) {
-				ServerPlayNetworking.send(p, Storms.payload(st, x, z));
+				de.keckskruemmel.atmos.net.AtmosNet.send(p, Storms.payload(st, x, z));
 			}
 		}
 	}

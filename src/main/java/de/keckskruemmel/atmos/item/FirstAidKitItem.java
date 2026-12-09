@@ -18,19 +18,21 @@ public class FirstAidKitItem extends Item {
 	}
 
 	@Override
-	public InteractionResult use(Level level, Player player, InteractionHand hand) {
+	public net.minecraft.world.InteractionResultHolder<net.minecraft.world.item.ItemStack> use(Level level, Player player, InteractionHand hand) {
 		var stack = player.getItemInHand(hand);
 		if (player.getHealth() >= player.getMaxHealth() && !player.hasEffect(MobEffects.POISON) && !player.hasEffect(MobEffects.WITHER)) {
-			return InteractionResult.PASS;
+			return net.minecraft.world.InteractionResultHolder.pass(player.getItemInHand(hand));
 		}
 		if (!level.isClientSide()) {
 			player.heal(HEAL);
 			player.removeEffect(MobEffects.POISON);
 			player.removeEffect(MobEffects.WITHER);
-			level.playSound(null, player.blockPosition(), SoundEvents.ARMOR_EQUIP_LEATHER.value(), SoundSource.PLAYERS, 1f, 1.2f);
-			player.getCooldowns().addCooldown(stack, COOLDOWN);
-			stack.consume(1, player);
+			level.playSound(null, player.blockPosition(), SoundEvents.ARMOR_EQUIP_LEATHER, SoundSource.PLAYERS, 1f, 1.2f);
+			player.getCooldowns().addCooldown(this, COOLDOWN);
+			if (!player.getAbilities().instabuild) {
+				stack.shrink(1);
+			}
 		}
-		return InteractionResult.SUCCESS;
+		return net.minecraft.world.InteractionResultHolder.sidedSuccess(player.getItemInHand(hand), level.isClientSide());
 	}
 }

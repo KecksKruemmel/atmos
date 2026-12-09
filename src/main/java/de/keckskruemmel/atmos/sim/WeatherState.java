@@ -17,11 +17,9 @@ import net.minecraft.nbt.Tag;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.saveddata.SavedData;
-import net.minecraft.world.level.saveddata.SavedDataType;
 
 public final class WeatherState extends SavedData {
-	public static final SavedDataType<WeatherState> TYPE = new SavedDataType<>("atmos", WeatherState::new,
-			CompoundTag.CODEC.xmap(WeatherState::load, WeatherState::save), null);
+	public static final String NAME = "atmos";
 	private static final int MAX_REPAIRS = 50_000;
 
 	public record Repair(BlockPos pos, BlockState state, long time) {
@@ -66,7 +64,7 @@ public final class WeatherState extends SavedData {
 	}
 
 	public static WeatherState get(ServerLevel level) {
-		return level.getDataStorage().computeIfAbsent(TYPE);
+		return level.getDataStorage().computeIfAbsent(WeatherState::load, WeatherState::new, NAME);
 	}
 
 	public long id() {
@@ -143,14 +141,20 @@ public final class WeatherState extends SavedData {
 	}
 
 	private static <T> void readList(CompoundTag tag, String key, List<T> out, Function<CompoundTag, T> load) {
-		for (Tag t : tag.getListOrEmpty(key)) {
+		for (Tag t : de.keckskruemmel.atmos.sim.NbtCompat.list(tag, key)) {
 			if (t instanceof CompoundTag c) {
 				out.add(load.apply(c));
 			}
 		}
 	}
 
-	private CompoundTag save() {
+	@Override
+	public CompoundTag save(CompoundTag out) {
+		out.merge(saveTag());
+		return out;
+	}
+
+	private CompoundTag saveTag() {
 		CompoundTag t = new CompoundTag();
 		putList(t, "systems", systems, PressureSystem::save);
 		putList(t, "cells", cells, StormCell::save);
@@ -189,26 +193,26 @@ public final class WeatherState extends SavedData {
 		readList(t, "tornados", s.tornados, Tornado::load);
 		readList(t, "hurricanes", s.hurricanes, Hurricane::load);
 		readList(t, "blizzards", s.blizzards, Blizzard::load);
-		t.getLongArray("surge").ifPresent(a -> s.surge.addAll(LongArrayList.wrap(a)));
-		t.getLongArray("drifts").ifPresent(a -> s.drifts.addAll(LongArrayList.wrap(a)));
-		s.nextHurricane = t.getLongOr("nextHurricane", 0);
-		for (Tag tag : t.getListOrEmpty("repairs")) {
+		de.keckskruemmel.atmos.sim.NbtCompat.longs(t, "surge").ifPresent(a -> s.surge.addAll(LongArrayList.wrap(a)));
+		de.keckskruemmel.atmos.sim.NbtCompat.longs(t, "drifts").ifPresent(a -> s.drifts.addAll(LongArrayList.wrap(a)));
+		s.nextHurricane = de.keckskruemmel.atmos.sim.NbtCompat.getLongOr(t, "nextHurricane", 0);
+		for (Tag tag : de.keckskruemmel.atmos.sim.NbtCompat.list(t, "repairs")) {
 			if (tag instanceof CompoundTag c) {
-				BlockState state = NbtUtils.readBlockState(BuiltInRegistries.BLOCK, c.getCompoundOrEmpty("state"));
-				s.repairs.addLast(new Repair(BlockPos.of(c.getLongOr("pos", 0)), state, c.getLongOr("time", 0)));
+				BlockState state = NbtUtils.readBlockState(BuiltInRegistries.BLOCK.asLookup(), c.getCompound("state"));
+				s.repairs.addLast(new Repair(BlockPos.of(de.keckskruemmel.atmos.sim.NbtCompat.getLongOr(c, "pos", 0)), state, de.keckskruemmel.atmos.sim.NbtCompat.getLongOr(c, "time", 0)));
 			}
 		}
-		CompoundTag set = t.getCompoundOrEmpty("settings");
-		s.settings[Setting.DESTRUCTION.ordinal()] = t.getBooleanOr("destruction", true) ? 1 : 0;
-		s.settings[Setting.REPAIR.ordinal()] = t.getBooleanOr("repair", false) ? 1 : 0;
+		CompoundTag set = t.getCompound("settings");
+		s.settings[Setting.DESTRUCTION.ordinal()] = de.keckskruemmel.atmos.sim.NbtCompat.getBooleanOr(t, "destruction", true) ? 1 : 0;
+		s.settings[Setting.REPAIR.ordinal()] = de.keckskruemmel.atmos.sim.NbtCompat.getBooleanOr(t, "repair", false) ? 1 : 0;
 		for (Setting k : Setting.values()) {
-			s.settings[k.ordinal()] = k.clamp(set.getIntOr(k.key(), s.settings[k.ordinal()]));
+			s.settings[k.ordinal()] = k.clamp(de.keckskruemmel.atmos.sim.NbtCompat.getIntOr(set, k.key(), s.settings[k.ordinal()]));
 		}
-		s.started = t.getBooleanOr("started", false);
-		s.nextId = t.getLongOr("nextId", 1);
-		s.nextLow = t.getLongOr("nextLow", 0);
-		s.nextHigh = t.getLongOr("nextHigh", 0);
-		s.seasonShift = t.getDoubleOr("seasonShift", 0);
+		s.started = de.keckskruemmel.atmos.sim.NbtCompat.getBooleanOr(t, "started", false);
+		s.nextId = de.keckskruemmel.atmos.sim.NbtCompat.getLongOr(t, "nextId", 1);
+		s.nextLow = de.keckskruemmel.atmos.sim.NbtCompat.getLongOr(t, "nextLow", 0);
+		s.nextHigh = de.keckskruemmel.atmos.sim.NbtCompat.getLongOr(t, "nextHigh", 0);
+		s.seasonShift = de.keckskruemmel.atmos.sim.NbtCompat.getDoubleOr(t, "seasonShift", 0);
 		return s;
 	}
 }

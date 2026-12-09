@@ -1,0 +1,6 @@
+{
+  "type": "forge:add_features",
+  "biomes": ["minecraft:plains", "minecraft:sunflower_plains", "minecraft:meadow", "minecraft:savanna"],
+  "features": "atmos:storm_cellar",
+  "step": "surface_structures"
+}

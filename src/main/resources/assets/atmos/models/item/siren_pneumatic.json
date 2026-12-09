@@ -1,0 +1,16 @@
+{
+  "parent": "minecraft:block/block",
+  "loader": "forge:composite",
+  "children": {
+    "part0": {
+      "parent": "atmos:block/siren_pneumatic"
+    },
+    "part1": {
+      "parent": "atmos:block/siren_pneumatic_head"
+    }
+  },
+  "item_render_order": [
+    "part0",
+    "part1"
+  ]
+}

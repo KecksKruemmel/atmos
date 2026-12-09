@@ -115,7 +115,7 @@ final class AtmosCommand {
 	}
 
 	private static LiteralArgumentBuilder<CommandSourceStack> op(String name) {
-		return Commands.literal(name).requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS));
+		return Commands.literal(name).requires(s -> s.hasPermission(2));
 	}
 
 	private static Component onOff(boolean on) {

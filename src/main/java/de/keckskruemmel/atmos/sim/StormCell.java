@@ -56,17 +56,17 @@ public final class StormCell {
 
 	public static StormCell load(CompoundTag t) {
 		StormCell c = new StormCell();
-		c.id = t.getLongOr("id", 0);
-		c.x = t.getDoubleOr("x", 0);
-		c.z = t.getDoubleOr("z", 0);
-		c.vx = t.getDoubleOr("vx", 0);
-		c.vz = t.getDoubleOr("vz", 0);
-		c.peak = t.getDoubleOr("peak", 0.7);
-		c.radius = t.getDoubleOr("radius", 90);
-		c.age = t.getLongOr("age", 0);
-		c.life = t.getLongOr("life", 6000);
-		c.supercell = t.getBooleanOr("supercell", false);
-		c.tornadoChecked = t.getBooleanOr("checked", false);
+		c.id = de.keckskruemmel.atmos.sim.NbtCompat.getLongOr(t, "id", 0);
+		c.x = de.keckskruemmel.atmos.sim.NbtCompat.getDoubleOr(t, "x", 0);
+		c.z = de.keckskruemmel.atmos.sim.NbtCompat.getDoubleOr(t, "z", 0);
+		c.vx = de.keckskruemmel.atmos.sim.NbtCompat.getDoubleOr(t, "vx", 0);
+		c.vz = de.keckskruemmel.atmos.sim.NbtCompat.getDoubleOr(t, "vz", 0);
+		c.peak = de.keckskruemmel.atmos.sim.NbtCompat.getDoubleOr(t, "peak", 0.7);
+		c.radius = de.keckskruemmel.atmos.sim.NbtCompat.getDoubleOr(t, "radius", 90);
+		c.age = de.keckskruemmel.atmos.sim.NbtCompat.getLongOr(t, "age", 0);
+		c.life = de.keckskruemmel.atmos.sim.NbtCompat.getLongOr(t, "life", 6000);
+		c.supercell = de.keckskruemmel.atmos.sim.NbtCompat.getBooleanOr(t, "supercell", false);
+		c.tornadoChecked = de.keckskruemmel.atmos.sim.NbtCompat.getBooleanOr(t, "checked", false);
 		return c;
 	}
 }

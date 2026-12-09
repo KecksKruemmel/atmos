@@ -57,15 +57,15 @@ public final class Blizzard {
 
 	public static Blizzard load(CompoundTag t) {
 		Blizzard b = new Blizzard();
-		b.id = t.getLongOr("id", 0);
-		b.x = t.getDoubleOr("x", 0);
-		b.z = t.getDoubleOr("z", 0);
-		b.vx = t.getDoubleOr("vx", 0);
-		b.vz = t.getDoubleOr("vz", 0);
-		b.radius = t.getDoubleOr("radius", 500);
-		b.peak = t.getDoubleOr("peak", 1);
-		b.age = t.getLongOr("age", 0);
-		b.life = t.getLongOr("life", 10000);
+		b.id = de.keckskruemmel.atmos.sim.NbtCompat.getLongOr(t, "id", 0);
+		b.x = de.keckskruemmel.atmos.sim.NbtCompat.getDoubleOr(t, "x", 0);
+		b.z = de.keckskruemmel.atmos.sim.NbtCompat.getDoubleOr(t, "z", 0);
+		b.vx = de.keckskruemmel.atmos.sim.NbtCompat.getDoubleOr(t, "vx", 0);
+		b.vz = de.keckskruemmel.atmos.sim.NbtCompat.getDoubleOr(t, "vz", 0);
+		b.radius = de.keckskruemmel.atmos.sim.NbtCompat.getDoubleOr(t, "radius", 500);
+		b.peak = de.keckskruemmel.atmos.sim.NbtCompat.getDoubleOr(t, "peak", 1);
+		b.age = de.keckskruemmel.atmos.sim.NbtCompat.getLongOr(t, "age", 0);
+		b.life = de.keckskruemmel.atmos.sim.NbtCompat.getLongOr(t, "life", 10000);
 		return b;
 	}
 }

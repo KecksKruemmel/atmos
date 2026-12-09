@@ -42,15 +42,15 @@ public final class Tornado {
 
 	public static Tornado load(CompoundTag t) {
 		Tornado o = new Tornado();
-		o.id = t.getLongOr("id", 0);
-		o.cellId = t.getLongOr("cell", 0);
-		o.x = t.getDoubleOr("x", 0);
-		o.z = t.getDoubleOr("z", 0);
-		o.vx = t.getDoubleOr("vx", 0);
-		o.vz = t.getDoubleOr("vz", 0);
-		o.ef = Math.max(0, Math.min(5, t.getIntOr("ef", 1)));
-		o.age = t.getLongOr("age", 0);
-		o.life = t.getLongOr("life", 3000);
+		o.id = de.keckskruemmel.atmos.sim.NbtCompat.getLongOr(t, "id", 0);
+		o.cellId = de.keckskruemmel.atmos.sim.NbtCompat.getLongOr(t, "cell", 0);
+		o.x = de.keckskruemmel.atmos.sim.NbtCompat.getDoubleOr(t, "x", 0);
+		o.z = de.keckskruemmel.atmos.sim.NbtCompat.getDoubleOr(t, "z", 0);
+		o.vx = de.keckskruemmel.atmos.sim.NbtCompat.getDoubleOr(t, "vx", 0);
+		o.vz = de.keckskruemmel.atmos.sim.NbtCompat.getDoubleOr(t, "vz", 0);
+		o.ef = Math.max(0, Math.min(5, de.keckskruemmel.atmos.sim.NbtCompat.getIntOr(t, "ef", 1)));
+		o.age = de.keckskruemmel.atmos.sim.NbtCompat.getLongOr(t, "age", 0);
+		o.life = de.keckskruemmel.atmos.sim.NbtCompat.getLongOr(t, "life", 3000);
 		return o;
 	}
 }

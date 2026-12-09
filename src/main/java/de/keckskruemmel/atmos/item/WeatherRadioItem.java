@@ -23,12 +23,12 @@ public class WeatherRadioItem extends Item {
 	}
 
 	@Override
-	public InteractionResult use(Level level, Player player, InteractionHand hand) {
+	public net.minecraft.world.InteractionResultHolder<net.minecraft.world.item.ItemStack> use(Level level, Player player, InteractionHand hand) {
 		if (level instanceof ServerLevel server) {
 			player.displayClientMessage(report(server, player), true);
-			player.getCooldowns().addCooldown(player.getItemInHand(hand), COOLDOWN);
+			player.getCooldowns().addCooldown(this, COOLDOWN);
 		}
-		return InteractionResult.SUCCESS;
+		return net.minecraft.world.InteractionResultHolder.sidedSuccess(player.getItemInHand(hand), level.isClientSide());
 	}
 
 	public static Component report(ServerLevel level, Player player) {
@@ -38,7 +38,7 @@ public class WeatherRadioItem extends Item {
 		WeatherState state = WeatherState.get(level);
 		Snapshot snap = state.snapshot(level.getGameTime(), 0);
 		double x = player.getX(), z = player.getZ();
-		boolean snow = level.getBiome(player.blockPosition()).value().coldEnoughToSnow(player.blockPosition(), level.getSeaLevel());
+		boolean snow = level.getBiome(player.blockPosition()).value().coldEnoughToSnow(player.blockPosition());
 		Component text = Component.translatable("atmos.radio.weather", WeatherManager.describe(snap.precip(x, z), snow, snap.thunder(x, z)),
 				String.format(Locale.ROOT, "%.0f", snap.pressure(x, z)));
 		Tornado nearest = null;

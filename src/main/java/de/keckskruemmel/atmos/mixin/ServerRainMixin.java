@@ -11,7 +11,7 @@ import org.spongepowered.asm.mixin.injection.At;
 
 @Mixin(Level.class)
 public abstract class ServerRainMixin {
-	@ModifyExpressionValue(method = "precipitationAt", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/level/Level;isRaining()Z"))
+	@ModifyExpressionValue(method = "isRainingAt", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/level/Level;isRaining()Z"))
 	private boolean atmos$rainHere(boolean raining, @Local(argsOnly = true) BlockPos pos) {
 		return (Object) this instanceof ServerLevel level ? WeatherManager.rainingAt(level, pos, raining) : raining;
 	}

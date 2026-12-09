@@ -1,5 +1,6 @@
 package de.keckskruemmel.atmos.world;
 
+import net.minecraft.resources.ResourceLocation;
 import com.mojang.serialization.Codec;
 import de.keckskruemmel.atmos.Atmos;
 import net.minecraft.core.BlockPos;
@@ -23,9 +24,9 @@ import net.minecraft.world.level.levelgen.structure.StructureStart;
 import net.minecraft.world.level.storage.loot.LootTable;
 
 public class VillageShelterFeature extends Feature<NoneFeatureConfiguration> {
-	public static final ResourceKey<LootTable> LOOT = Frame.table("village_shelter");
-	public static final ResourceKey<LootTable> SUPPLIES = Frame.table("village_shelter_supplies");
-	public static final ResourceKey<LootTable> MEDICAL = Frame.table("village_shelter_medical");
+	public static final ResourceLocation LOOT = Frame.table("village_shelter");
+	public static final ResourceLocation SUPPLIES = Frame.table("village_shelter_supplies");
+	public static final ResourceLocation MEDICAL = Frame.table("village_shelter_medical");
 	private static final int FLOOR = -9, LOW = -8, HIGH = -5, CEIL = -4;
 	private static final int STAIR = 9;
 	private static final int[][] PROBES = {{-9, -STAIR}, {9, -STAIR}, {-9, 25}, {9, 25}, {0, 8}};
@@ -43,7 +44,7 @@ public class VillageShelterFeature extends Feature<NoneFeatureConfiguration> {
 			return false;
 		}
 		RandomSource random = context.random();
-		Frame f = place(context, chunk, start.getPieces().getFirst().getBoundingBox(), Rotation.getRandom(random));
+		Frame f = place(context, chunk, start.getPieces().get(0).getBoundingBox(), Rotation.getRandom(random));
 		if (f == null) {
 			return false;
 		}
@@ -114,7 +115,7 @@ public class VillageShelterFeature extends Feature<NoneFeatureConfiguration> {
 	}
 
 	private static StructureStart villageStart(WorldGenLevel level, ChunkPos chunk) {
-		var structures = level.registryAccess().lookupOrThrow(Registries.STRUCTURE);
+		var structures = level.registryAccess().registryOrThrow(Registries.STRUCTURE);
 		for (var e : level.getChunk(chunk.x, chunk.z).getAllStarts().entrySet()) {
 			if (e.getValue().isValid() && structures.wrapAsHolder(e.getKey()).is(StructureTags.VILLAGE)) {
 				return e.getValue();

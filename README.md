@@ -1,3 +1,5 @@
+> **Forge 1.20.1 branch.** This branch contains the port of Atmos: Weather to Minecraft Forge 1.20.1 (Forge 47.4+). Build with `./gradlew build`, the mod jar ends up in `build/libs`. The Fabric version lives on `main`.
+
 <p align="center">
   <img src="src/main/resources/assets/atmos/icon.png" alt="" width="128">
 </p>

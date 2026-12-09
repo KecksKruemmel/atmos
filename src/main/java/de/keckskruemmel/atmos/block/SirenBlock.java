@@ -7,8 +7,6 @@ import java.util.Set;
 import java.util.function.Supplier;
 
 import com.mojang.serialization.Codec;
-import com.mojang.serialization.MapCodec;
-import com.mojang.serialization.codecs.RecordCodecBuilder;
 import de.keckskruemmel.atmos.Atmos;
 import de.keckskruemmel.atmos.sim.WeatherManager;
 import de.keckskruemmel.atmos.world.ShelterAlarm;
@@ -70,8 +68,6 @@ public class SirenBlock extends Block implements EntityBlock {
 		}
 	}
 
-	public static final MapCodec<SirenBlock> CODEC = RecordCodecBuilder.mapCodec(i -> i.group(
-			Kind.CODEC.fieldOf("kind").forGetter(b -> b.kind), propertiesCodec()).apply(i, SirenBlock::new));
 	public static final BooleanProperty ACTIVE = BlockStateProperties.POWERED;
 	static final int RANGE = 300, CHECK = 20;
 	private static final Map<BlockPos, Long> TEST = new HashMap<>();
@@ -88,11 +84,6 @@ public class SirenBlock extends Block implements EntityBlock {
 	}
 
 	@Override
-	protected MapCodec<? extends Block> codec() {
-		return CODEC;
-	}
-
-	@Override
 	public BlockEntity newBlockEntity(BlockPos pos, BlockState state) {
 		return new SirenBlockEntity(pos, state);
 	}
@@ -103,24 +94,24 @@ public class SirenBlock extends Block implements EntityBlock {
 	}
 
 	@Override
-	protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
+	public VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
 		return SHAPE;
 	}
 
 	@Override
-	protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
+	public void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
 		builder.add(ACTIVE);
 	}
 
 	@Override
-	protected void onPlace(BlockState state, Level level, BlockPos pos, BlockState old, boolean moved) {
+	public void onPlace(BlockState state, Level level, BlockPos pos, BlockState old, boolean moved) {
 		if (!old.is(this)) {
 			level.scheduleTick(pos, this, CHECK);
 		}
 	}
 
 	@Override
-	protected void tick(BlockState state, ServerLevel level, BlockPos pos, RandomSource random) {
+	public void tick(BlockState state, ServerLevel level, BlockPos pos, RandomSource random) {
 		long now = level.getGameTime();
 		Long test = TEST.get(pos);
 		if (test != null && test < now) {
@@ -148,7 +139,7 @@ public class SirenBlock extends Block implements EntityBlock {
 			return;
 		}
 		double range = kind.volume * 16;
-		var packet = new ClientboundStopSoundPacket(sound.location(), SoundSource.BLOCKS);
+		var packet = new ClientboundStopSoundPacket(sound.getLocation(), SoundSource.BLOCKS);
 		for (ServerPlayer p : level.players()) {
 			if (p.blockPosition().distSqr(pos) < range * range) {
 				p.connection.send(packet);
@@ -157,8 +148,11 @@ public class SirenBlock extends Block implements EntityBlock {
 	}
 
 	@Override
-	protected void affectNeighborsAfterRemoval(BlockState state, ServerLevel level, BlockPos pos, boolean moved) {
-		super.affectNeighborsAfterRemoval(state, level, pos, moved);
+	public void onRemove(BlockState state, Level world, BlockPos pos, BlockState newState, boolean moved) {
+		super.onRemove(state, world, pos, newState, moved);
+		if (state.is(newState.getBlock()) || !(world instanceof ServerLevel level)) {
+			return;
+		}
 		TEST.remove(pos);
 		QUIET.remove(pos);
 		ShelterAlarm.siren(level, pos, false);
@@ -166,7 +160,7 @@ public class SirenBlock extends Block implements EntityBlock {
 	}
 
 	@Override
-	protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
+	public InteractionResult use(BlockState state, Level level, BlockPos pos, Player player, net.minecraft.world.InteractionHand hand, BlockHitResult hit) {
 		if (level instanceof ServerLevel server) {
 			if (TEST.remove(pos) != null) {
 				QUIET.add(pos.immutable());
@@ -181,12 +175,12 @@ public class SirenBlock extends Block implements EntityBlock {
 	}
 
 	@Override
-	protected boolean isSignalSource(BlockState state) {
+	public boolean isSignalSource(BlockState state) {
 		return true;
 	}
 
 	@Override
-	protected int getSignal(BlockState state, BlockGetter level, BlockPos pos, Direction direction) {
+	public int getSignal(BlockState state, BlockGetter level, BlockPos pos, Direction direction) {
 		return state.getValue(ACTIVE) ? 15 : 0;
 	}
 }

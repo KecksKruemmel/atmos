@@ -23,7 +23,7 @@ public final class Villages {
 	}
 
 	public static List<BoundingBox> pieces(WorldGenLevel level, BoundingBox area, boolean paths) {
-		var structures = level.registryAccess().lookupOrThrow(Registries.STRUCTURE);
+		var structures = level.registryAccess().registryOrThrow(Registries.STRUCTURE);
 		StructureManager manager = level.getLevel().structureManager();
 		if (level instanceof WorldGenRegion region) {
 			manager = manager.forWorldGenRegion(region);

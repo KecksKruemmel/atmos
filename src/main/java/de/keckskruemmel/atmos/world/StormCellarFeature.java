@@ -1,5 +1,6 @@
 package de.keckskruemmel.atmos.world;
 
+import net.minecraft.resources.ResourceLocation;
 import com.mojang.serialization.Codec;
 import de.keckskruemmel.atmos.Atmos;
 import net.minecraft.core.Direction;
@@ -16,9 +17,9 @@ import net.minecraft.world.level.levelgen.feature.configurations.NoneFeatureConf
 import net.minecraft.world.level.storage.loot.LootTable;
 
 public class StormCellarFeature extends Feature<NoneFeatureConfiguration> {
-	public static final ResourceKey<LootTable> LOOT = Frame.table("storm_cellar");
+	public static final ResourceLocation LOOT = Frame.table("storm_cellar");
 	private static final int[][] PROBES = {{0, 3}, {0, -5}, {-3, -1}, {3, -1}, {-3, 7}, {3, 7}};
-	private static final Block DOOR = Blocks.WAXED_EXPOSED_COPPER_TRAPDOOR;
+	private static final Block DOOR = Blocks.SPRUCE_TRAPDOOR;
 
 	public StormCellarFeature(Codec<NoneFeatureConfiguration> codec) {
 		super(codec);

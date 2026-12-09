@@ -4,7 +4,6 @@ import java.util.ArrayList;
 import java.util.List;
 
 import de.keckskruemmel.atmos.net.NetherPayload;
-import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.server.MinecraftServer;
@@ -57,7 +56,7 @@ public final class NetherWeather {
 		if (mode == 0) {
 			STORMS.clear();
 			if (nether.getGameTime() % 10 == 0) {
-				players.forEach(p -> ServerPlayNetworking.send(p, new NetherPayload(-1, 0)));
+				players.forEach(p -> de.keckskruemmel.atmos.net.AtmosNet.send(p, new NetherPayload(-1, 0)));
 			}
 			return;
 		}
@@ -85,7 +84,7 @@ public final class NetherWeather {
 			int[] type = new int[1];
 			double strength = strongest(p.getX(), p.getZ(), type);
 			if (now % 10 == 0) {
-				ServerPlayNetworking.send(p, new NetherPayload(strength > 0.02 ? type[0] : -1, (float) strength));
+				de.keckskruemmel.atmos.net.AtmosNet.send(p, new NetherPayload(strength > 0.02 ? type[0] : -1, (float) strength));
 			}
 			if (mode == 2 && strength > 0.3 && now % 20 == 0 && !p.isCreative() && !p.isSpectator() && !roofed(nether, p)) {
 				harm(nether, p, type[0], strength, rnd);
@@ -150,19 +149,19 @@ public final class NetherWeather {
 		boolean helmet = !p.getItemBySlot(EquipmentSlot.HEAD).isEmpty();
 		switch (type) {
 			case ASH -> {
-				p.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, 60, 0, true, false));
+				p.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 60, 0, true, false));
 				if (!helmet && rnd.nextDouble() < 0.25 * strength) {
-					p.hurtServer(level, level.damageSources().generic(), 1);
+					p.hurt(level.damageSources().generic(), 1);
 				}
 			}
 			case EMBERS -> {
 				if (!p.fireImmune() && rnd.nextDouble() < 0.2 * strength) {
-					p.igniteForSeconds(2);
+					p.setSecondsOnFire(2);
 				}
 			}
 			case CRIMSON_SPORES -> {
 				if (!helmet && rnd.nextDouble() < 0.2 * strength) {
-					p.addEffect(new MobEffectInstance(MobEffects.NAUSEA, 120, 0, true, false));
+					p.addEffect(new MobEffectInstance(MobEffects.CONFUSION, 120, 0, true, false));
 				}
 			}
 			case WARPED_SPORES -> {

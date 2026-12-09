@@ -1,5 +1,6 @@
 package de.keckskruemmel.atmos.world;
 
+import net.minecraft.resources.ResourceLocation;
 import com.mojang.serialization.Codec;
 import de.keckskruemmel.atmos.Atmos;
 import net.minecraft.core.Direction;
@@ -16,7 +17,7 @@ import net.minecraft.world.level.storage.loot.BuiltInLootTables;
 import net.minecraft.world.level.storage.loot.LootTable;
 
 public class GarageShelterFeature extends Feature<NoneFeatureConfiguration> {
-	public static final ResourceKey<LootTable> LOOT = Frame.table("garage_shelter");
+	public static final ResourceLocation LOOT = Frame.table("garage_shelter");
 	private static final int[][] PROBES = {{0, 3}, {-3, -1}, {3, -1}, {-3, 8}, {3, 8}};
 
 	public GarageShelterFeature(Codec<NoneFeatureConfiguration> codec) {

@@ -3,15 +3,10 @@ package de.keckskruemmel.atmos.net;
 import java.util.ArrayList;
 import java.util.List;
 
-import de.keckskruemmel.atmos.Atmos;
-import net.minecraft.network.FriendlyByteBuf;
-import net.minecraft.network.RegistryFriendlyByteBuf;
-import net.minecraft.network.codec.StreamCodec;
-import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 
-public record StormPayload(int blizzardMode, List<HurricaneInfo> hurricanes, List<BlizzardInfo> blizzards) implements CustomPacketPayload {
-	public static final Type<StormPayload> TYPE = new Type<>(Atmos.id("storms"));
-	public static final StreamCodec<RegistryFriendlyByteBuf, StormPayload> CODEC = CustomPacketPayload.codec(StormPayload::write, StormPayload::read);
+import net.minecraft.network.FriendlyByteBuf;
+
+public record StormPayload(int blizzardMode, List<HurricaneInfo> hurricanes, List<BlizzardInfo> blizzards) {
 	public static final int MAX = 8;
 
 	public record HurricaneInfo(long id, float x, float z, float vx, float vz, float wind, float eye) {
@@ -20,7 +15,7 @@ public record StormPayload(int blizzardMode, List<HurricaneInfo> hurricanes, Lis
 	public record BlizzardInfo(long id, float x, float z, float vx, float vz, float radius, float strength) {
 	}
 
-	private void write(FriendlyByteBuf buf) {
+	public void write(FriendlyByteBuf buf) {
 		buf.writeVarInt(blizzardMode);
 		int n = Math.min(hurricanes.size(), MAX);
 		buf.writeVarInt(n);
@@ -46,7 +41,7 @@ public record StormPayload(int blizzardMode, List<HurricaneInfo> hurricanes, Lis
 		}
 	}
 
-	private static StormPayload read(FriendlyByteBuf buf) {
+	public static StormPayload read(FriendlyByteBuf buf) {
 		int mode = buf.readVarInt();
 		int n = Math.min(buf.readVarInt(), MAX);
 		List<HurricaneInfo> hs = new ArrayList<>(n);
@@ -59,10 +54,5 @@ public record StormPayload(int blizzardMode, List<HurricaneInfo> hurricanes, Lis
 			bs.add(new BlizzardInfo(buf.readLong(), buf.readFloat(), buf.readFloat(), buf.readFloat(), buf.readFloat(), buf.readFloat(), buf.readFloat()));
 		}
 		return new StormPayload(mode, hs, bs);
-	}
-
-	@Override
-	public Type<? extends CustomPacketPayload> type() {
-		return TYPE;
 	}
 }

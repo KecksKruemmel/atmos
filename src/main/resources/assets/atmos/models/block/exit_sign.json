@@ -72,7 +72,10 @@
           "texture": "#s"
         }
       },
-      "light_emission": 12
+      "forge_data": {
+        "block_light": 12,
+        "sky_light": 12
+      }
     }
   ]
 }

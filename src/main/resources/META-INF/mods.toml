@@ -1,0 +1,27 @@
+modLoader="javafml"
+loaderVersion="[47,)"
+license="LGPL-3.0-only"
+issueTrackerURL="https://github.com/KecksKruemmel/atmos/issues"
+
+[[mods]]
+modId="atmos"
+version="${version}"
+displayName="Atmos: Weather"
+displayURL="https://www.curseforge.com/minecraft/mc-mods/atmos-weather"
+logoFile="assets/atmos/icon.png"
+authors="KecksKruemmel"
+description='''Weather that moves: pressure systems and fronts, local rain, thunderstorms, supercells, tornadoes, hail, blizzards, hurricanes, seasons and Nether storms. With sirens, a weather radar and shelters.'''
+
+[[dependencies.atmos]]
+modId="forge"
+mandatory=true
+versionRange="[47,)"
+ordering="NONE"
+side="BOTH"
+
+[[dependencies.atmos]]
+modId="minecraft"
+mandatory=true
+versionRange="[1.20.1,1.20.2)"
+ordering="NONE"
+side="BOTH"

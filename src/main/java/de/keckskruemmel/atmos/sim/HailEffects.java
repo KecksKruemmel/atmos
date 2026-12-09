@@ -4,7 +4,7 @@ import java.util.List;
 
 import de.keckskruemmel.atmos.Atmos;
 import de.keckskruemmel.atmos.block.HailBlock;
-import net.fabricmc.fabric.api.tag.convention.v2.ConventionalBlockTags;
+import net.minecraftforge.common.Tags;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
@@ -73,7 +73,7 @@ public final class HailEffects {
 			return;
 		}
 		int top = level.getHeight(Heightmap.Types.WORLD_SURFACE, x, z) - 1;
-		if (top < level.getMinY()) {
+		if (top < level.getMinBuildHeight()) {
 			return;
 		}
 		BlockPos pos = new BlockPos(x, top, z);
@@ -92,10 +92,10 @@ public final class HailEffects {
 		if (state.is(BlockTags.FLOWERS) || state.is(BlockTags.CROPS)) {
 			return 0.12 * size;
 		}
-		if (state.is(ConventionalBlockTags.GLASS_BLOCKS)) {
+		if (state.is(Tags.Blocks.GLASS)) {
 			return 0.1 * Math.max(0, size - 1.5);
 		}
-		if (state.is(ConventionalBlockTags.GLASS_PANES)) {
+		if (state.is(Tags.Blocks.GLASS_PANES)) {
 			return 0.15 * Math.max(0, size - 1.0);
 		}
 		return 0;
@@ -148,15 +148,15 @@ public final class HailEffects {
 		if (size >= 1 && !p.isSpectator() && exposed(level, p.getX(), p.getEyeY(), p.getZ()) && rnd.nextDouble() < HURT_CHANCE) {
 			ItemStack helmet = p.getItemBySlot(EquipmentSlot.HEAD);
 			if (!helmet.isEmpty()) {
-				helmet.hurtAndBreak(Math.max(1, (int) Math.ceil(size / 2)), p, EquipmentSlot.HEAD);
+				helmet.hurtAndBreak(Math.max(1, (int) Math.ceil(size / 2)), p, e -> e.broadcastBreakEvent(EquipmentSlot.HEAD));
 			}
-			p.hurtServer(level, source, damage(size, !p.getItemBySlot(EquipmentSlot.HEAD).isEmpty()));
+			p.hurt(source, damage(size, !p.getItemBySlot(EquipmentSlot.HEAD).isEmpty()));
 		}
 		int hit = 0;
 		for (Animal a : level.getEntitiesOfClass(Animal.class, p.getBoundingBox().inflate(RADIUS))) {
 			double s = snap.hail(a.getX(), a.getZ());
 			if (hit < 16 && s >= 1 && exposed(level, a.getX(), a.getEyeY(), a.getZ()) && rnd.nextDouble() < HURT_CHANCE) {
-				a.hurtServer(level, source, damage(s, false));
+				a.hurt(source, damage(s, false));
 				hit++;
 			}
 		}

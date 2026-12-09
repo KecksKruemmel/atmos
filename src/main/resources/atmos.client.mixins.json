@@ -1,0 +1,16 @@
+{
+  "required": true,
+  "package": "de.keckskruemmel.atmos.mixin.client",
+  "compatibilityLevel": "JAVA_17",
+  "client": [
+    "BiomeColorsMixin",
+    "ClientLevelAccessor",
+    "LevelRendererMixin",
+    "LevelWeatherMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  },
+  "refmap": "atmos.refmap.json",
+  "minVersion": "0.8"
+}

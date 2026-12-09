@@ -96,18 +96,18 @@ public final class PressureSystem {
 
 	public static PressureSystem load(CompoundTag t) {
 		PressureSystem p = new PressureSystem();
-		p.id = t.getLongOr("id", 0);
-		p.x = t.getDoubleOr("x", 0);
-		p.z = t.getDoubleOr("z", 0);
-		p.vx = t.getDoubleOr("vx", 0);
-		p.vz = t.getDoubleOr("vz", 0);
-		p.low = t.getBooleanOr("low", true);
-		p.strength = t.getDoubleOr("strength", 20);
-		p.radius = t.getDoubleOr("radius", 1500);
-		p.age = t.getLongOr("age", 0);
-		p.life = t.getLongOr("life", 24000);
-		p.warm = t.getDoubleOr("warm", 0.35);
-		p.cold = t.getDoubleOr("cold", 1.95);
+		p.id = de.keckskruemmel.atmos.sim.NbtCompat.getLongOr(t, "id", 0);
+		p.x = de.keckskruemmel.atmos.sim.NbtCompat.getDoubleOr(t, "x", 0);
+		p.z = de.keckskruemmel.atmos.sim.NbtCompat.getDoubleOr(t, "z", 0);
+		p.vx = de.keckskruemmel.atmos.sim.NbtCompat.getDoubleOr(t, "vx", 0);
+		p.vz = de.keckskruemmel.atmos.sim.NbtCompat.getDoubleOr(t, "vz", 0);
+		p.low = de.keckskruemmel.atmos.sim.NbtCompat.getBooleanOr(t, "low", true);
+		p.strength = de.keckskruemmel.atmos.sim.NbtCompat.getDoubleOr(t, "strength", 20);
+		p.radius = de.keckskruemmel.atmos.sim.NbtCompat.getDoubleOr(t, "radius", 1500);
+		p.age = de.keckskruemmel.atmos.sim.NbtCompat.getLongOr(t, "age", 0);
+		p.life = de.keckskruemmel.atmos.sim.NbtCompat.getLongOr(t, "life", 24000);
+		p.warm = de.keckskruemmel.atmos.sim.NbtCompat.getDoubleOr(t, "warm", 0.35);
+		p.cold = de.keckskruemmel.atmos.sim.NbtCompat.getDoubleOr(t, "cold", 1.95);
 		return p;
 	}
 }

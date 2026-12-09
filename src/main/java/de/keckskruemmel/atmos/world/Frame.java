@@ -1,12 +1,12 @@
 package de.keckskruemmel.atmos.world;
 
+import net.minecraft.resources.ResourceLocation;
 import de.keckskruemmel.atmos.Atmos;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.util.RandomSource;
-import net.minecraft.world.RandomizableContainer;
 import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.block.BedBlock;
 import net.minecraft.world.level.block.Block;
@@ -33,10 +33,10 @@ import net.minecraft.world.level.storage.loot.LootTable;
 record Frame(WorldGenLevel level, BlockPos origin, Rotation rotation) {
 	static final Block CONCRETE = Atmos.BUNKER_CONCRETE;
 	static final Block FLOOR = Atmos.BUNKER_FLOOR;
-	static final ResourceKey<LootTable> SUPPLIES = table("shelter_supplies");
+	static final ResourceLocation SUPPLIES = table("shelter_supplies");
 
-	static ResourceKey<LootTable> table(String name) {
-		return ResourceKey.create(Registries.LOOT_TABLE, Atmos.id("chests/" + name));
+	static ResourceLocation table(String name) {
+		return Atmos.id("chests/" + name);
 	}
 
 	BlockPos at(int x, int y, int z) {
@@ -115,9 +115,9 @@ record Frame(WorldGenLevel level, BlockPos origin, Rotation rotation) {
 		}
 	}
 
-	void loot(int x, int y, int z, BlockState container, RandomSource random, ResourceKey<LootTable> table) {
+	void loot(int x, int y, int z, BlockState container, RandomSource random, ResourceLocation table) {
 		set(x, y, z, container);
-		RandomizableContainer.setBlockEntityLootTable(level, random, at(x, y, z), table);
+		net.minecraft.world.level.block.entity.RandomizableContainerBlockEntity.setLootTable(level, random, at(x, y, z), table);
 	}
 
 	int surface(int x, int z) {

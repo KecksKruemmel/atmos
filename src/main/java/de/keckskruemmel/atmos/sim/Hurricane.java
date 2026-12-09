@@ -124,16 +124,16 @@ public final class Hurricane {
 
 	public static Hurricane load(CompoundTag t) {
 		Hurricane h = new Hurricane();
-		h.id = t.getLongOr("id", 0);
-		h.x = t.getDoubleOr("x", 0);
-		h.z = t.getDoubleOr("z", 0);
-		h.vx = t.getDoubleOr("vx", 0);
-		h.vz = t.getDoubleOr("vz", 0);
-		h.wind = t.getDoubleOr("wind", 120);
-		h.potential = t.getDoubleOr("potential", 150);
-		h.eye = t.getDoubleOr("eye", 40);
-		h.age = t.getLongOr("age", 0);
-		h.life = t.getLongOr("life", 36000);
+		h.id = de.keckskruemmel.atmos.sim.NbtCompat.getLongOr(t, "id", 0);
+		h.x = de.keckskruemmel.atmos.sim.NbtCompat.getDoubleOr(t, "x", 0);
+		h.z = de.keckskruemmel.atmos.sim.NbtCompat.getDoubleOr(t, "z", 0);
+		h.vx = de.keckskruemmel.atmos.sim.NbtCompat.getDoubleOr(t, "vx", 0);
+		h.vz = de.keckskruemmel.atmos.sim.NbtCompat.getDoubleOr(t, "vz", 0);
+		h.wind = de.keckskruemmel.atmos.sim.NbtCompat.getDoubleOr(t, "wind", 120);
+		h.potential = de.keckskruemmel.atmos.sim.NbtCompat.getDoubleOr(t, "potential", 150);
+		h.eye = de.keckskruemmel.atmos.sim.NbtCompat.getDoubleOr(t, "eye", 40);
+		h.age = de.keckskruemmel.atmos.sim.NbtCompat.getLongOr(t, "age", 0);
+		h.life = de.keckskruemmel.atmos.sim.NbtCompat.getLongOr(t, "life", 36000);
 		return h;
 	}
 }

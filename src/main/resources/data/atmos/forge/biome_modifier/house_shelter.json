@@ -1,0 +1,6 @@
+{
+  "type": "forge:add_features",
+  "biomes": ["minecraft:forest", "minecraft:birch_forest", "minecraft:flower_forest", "minecraft:taiga", "minecraft:snowy_taiga", "minecraft:snowy_plains"],
+  "features": "atmos:house_shelter",
+  "step": "surface_structures"
+}

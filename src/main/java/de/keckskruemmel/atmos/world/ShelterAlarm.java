@@ -23,7 +23,7 @@ import net.minecraft.core.Direction;
 import net.minecraft.core.GlobalPos;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.registries.Registries;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -36,8 +36,8 @@ import net.minecraft.world.entity.ai.memory.MemoryModuleType;
 import net.minecraft.world.entity.ai.memory.WalkTarget;
 import net.minecraft.world.entity.ai.village.poi.PoiManager;
 import net.minecraft.world.entity.ai.village.poi.PoiType;
-import net.minecraft.world.entity.animal.golem.IronGolem;
-import net.minecraft.world.entity.npc.villager.Villager;
+import net.minecraft.world.entity.animal.IronGolem;
+import net.minecraft.world.entity.npc.Villager;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
@@ -51,7 +51,7 @@ import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.AABB;
 
 public final class ShelterAlarm {
-	public static final Identifier POI_ID = Atmos.id("shelter");
+	public static final ResourceLocation POI_ID = Atmos.id("shelter");
 	public static final ResourceKey<PoiType> POI = ResourceKey.create(Registries.POINT_OF_INTEREST_TYPE, POI_ID);
 	static final int CHECK = 10, PLAYER_RANGE = 128, SIREN_RANGE = 160, TORNADO_RANGE = 200, SEARCH = 80, DOORS = 16, CLOSE_AFTER = 200;
 	static final int WARN = 24;
@@ -121,7 +121,7 @@ public final class ShelterAlarm {
 		if (v.isSleeping()) {
 			v.stopSleeping();
 		}
-		v.addEffect(new MobEffectInstance(MobEffects.SPEED, CHECK * 3, 1, false, false));
+		v.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SPEED, CHECK * 3, 1, false, false));
 		Optional<BlockPos> sign = level.getPoiManager().findClosest(h -> h.is(POI), v.blockPosition(), SEARCH, PoiManager.Occupancy.ANY);
 		if (sign.isEmpty()) {
 			follow(level, v);
@@ -234,7 +234,7 @@ public final class ShelterAlarm {
 		brain.eraseMemory(MemoryModuleType.HEARD_BELL_TIME);
 		brain.eraseMemory(MemoryModuleType.HIDING_PLACE);
 		brain.eraseMemory(MemoryModuleType.WALK_TARGET);
-		brain.updateActivityFromSchedule(level.environmentAttributes(), level.getGameTime(), v.position());
+		brain.updateActivityFromSchedule(level.getDayTime(), level.getGameTime());
 	}
 
 	private static void open(ServerLevel level, BlockPos sign, long now) {

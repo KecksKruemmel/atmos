@@ -11,15 +11,13 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.Tag;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.saveddata.SavedData;
-import net.minecraft.world.level.saveddata.SavedDataType;
 
 public final class ShelterDoors extends SavedData {
-	public static final SavedDataType<ShelterDoors> TYPE = new SavedDataType<>("atmos_shelter_doors", ShelterDoors::new,
-			CompoundTag.CODEC.xmap(ShelterDoors::load, ShelterDoors::save), null);
+	public static final String NAME = "atmos_shelter_doors";
 
 	public static final class Opened {
 		public final List<BlockPos> doors = new ArrayList<>();
@@ -29,14 +27,20 @@ public final class ShelterDoors extends SavedData {
 	public final Map<GlobalPos, Opened> opened = new HashMap<>();
 
 	public static ShelterDoors get(ServerLevel level) {
-		return level.getServer().overworld().getDataStorage().computeIfAbsent(TYPE);
+		return level.getServer().overworld().getDataStorage().computeIfAbsent(ShelterDoors::load, ShelterDoors::new, NAME);
 	}
 
-	private CompoundTag save() {
+	@Override
+	public CompoundTag save(CompoundTag out) {
+		out.merge(saveTag());
+		return out;
+	}
+
+	private CompoundTag saveTag() {
 		ListTag list = new ListTag();
 		for (Map.Entry<GlobalPos, Opened> e : opened.entrySet()) {
 			CompoundTag c = new CompoundTag();
-			c.putString("dimension", e.getKey().dimension().identifier().toString());
+			c.putString("dimension", e.getKey().dimension().location().toString());
 			c.putLong("sign", e.getKey().pos().asLong());
 			c.putLong("last", e.getValue().last);
 			c.putLongArray("doors", e.getValue().doors.stream().mapToLong(BlockPos::asLong).toArray());
@@ -49,18 +53,18 @@ public final class ShelterDoors extends SavedData {
 
 	private static ShelterDoors load(CompoundTag t) {
 		ShelterDoors s = new ShelterDoors();
-		for (Tag tag : t.getListOrEmpty("opened")) {
+		for (Tag tag : de.keckskruemmel.atmos.sim.NbtCompat.list(t, "opened")) {
 			if (tag instanceof CompoundTag c) {
-				Identifier dimension = Identifier.tryParse(c.getStringOr("dimension", ""));
+				ResourceLocation dimension = ResourceLocation.tryParse(de.keckskruemmel.atmos.sim.NbtCompat.getStringOr(c, "dimension", ""));
 				if (dimension == null) {
 					continue;
 				}
 				Opened o = new Opened();
-				o.last = c.getLongOr("last", 0);
-				for (long door : c.getLongArray("doors").orElse(new long[0])) {
+				o.last = de.keckskruemmel.atmos.sim.NbtCompat.getLongOr(c, "last", 0);
+				for (long door : de.keckskruemmel.atmos.sim.NbtCompat.longs(c, "doors").orElse(new long[0])) {
 					o.doors.add(BlockPos.of(door));
 				}
-				s.opened.put(GlobalPos.of(ResourceKey.create(Registries.DIMENSION, dimension), BlockPos.of(c.getLongOr("sign", 0))), o);
+				s.opened.put(GlobalPos.of(ResourceKey.create(Registries.DIMENSION, dimension), BlockPos.of(de.keckskruemmel.atmos.sim.NbtCompat.getLongOr(c, "sign", 0))), o);
 			}
 		}
 		return s;

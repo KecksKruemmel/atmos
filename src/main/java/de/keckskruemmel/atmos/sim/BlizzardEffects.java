@@ -77,7 +77,7 @@ public final class BlizzardEffects {
 			return;
 		}
 		int top = level.getHeight(Heightmap.Types.WORLD_SURFACE, x, z);
-		if (top <= level.getMinY()) {
+		if (top <= level.getMinBuildHeight()) {
 			return;
 		}
 		BlockPos below = new BlockPos(x, top - 1, z);
@@ -94,7 +94,7 @@ public final class BlizzardEffects {
 			return;
 		}
 		level.setBlock(at, Blocks.SNOW.defaultBlockState().setValue(SnowLayerBlock.LAYERS, layers + 1), Block.UPDATE_ALL);
-		if (st.drifts.size() < MAX_TRACKED && level.getBiome(at).value().warmEnoughToRain(at, level.getSeaLevel())) {
+		if (st.drifts.size() < MAX_TRACKED && level.getBiome(at).value().warmEnoughToRain(at)) {
 			st.drifts.add(at.asLong());
 		}
 	}

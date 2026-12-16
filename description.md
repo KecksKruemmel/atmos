@@ -58,7 +58,6 @@ With operator rights:
 * Minecraft **1.21.11** with [Fabric Loader](https://fabricmc.net/use/) and [Fabric API](https://modrinth.com/mod/fabric-api)
 * Needed on **client and server**
 * Works with [Iris](https://modrinth.com/mod/iris) shaders. [Mod Menu](https://modrinth.com/mod/modmenu) is optional.
-* Modpacks welcome.
 
 ---
 

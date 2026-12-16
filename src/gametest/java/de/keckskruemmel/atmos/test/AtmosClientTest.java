@@ -318,6 +318,16 @@ public class AtmosClientTest implements FabricClientGameTest {
 		});
 	}
 
+	private static boolean campfireLit(ServerLevel level, int x, int y, int z) {
+		for (int dy = 1; dy <= 3; dy++) {
+			BlockState state = level.getBlockState(new BlockPos(x, y + dy, z));
+			if (state.getBlock() instanceof net.minecraft.world.level.block.CampfireBlock) {
+				return state.getValue(net.minecraft.world.level.block.CampfireBlock.LIT);
+			}
+		}
+		throw new AssertionError("campfire missing");
+	}
+
 	private static void blizzard(ClientGameTestContext context, TestSingleplayerContext sp, BlockPos at) {
 		int x = at.getX(), y = 90, z = at.getZ();
 		sp.getServer().runCommand("atmos clear");
@@ -353,12 +363,25 @@ public class AtmosClientTest implements FabricClientGameTest {
 		context.waitTicks(100);
 		int leather = frozen(sp);
 		sp.getServer().runCommand("item replace entity @p armor.feet with air");
+		sp.getServer().runCommand(String.format("setblock %d %d %d stone", x - 1, y + 4, z + 1));
 		sp.getServer().runCommand(String.format("setblock %d %d %d campfire", x - 1, y + 1, z + 1));
 		context.waitTicks(10);
 		resetFrost(sp);
 		context.waitTicks(100);
 		int fire = frozen(sp);
-		sp.getServer().runCommand(String.format("setblock %d %d %d air", x - 1, y + 1, z + 1));
+		sp.getServer().runCommand(String.format("setblock %d %d %d campfire", x - 3, y + 1, z + 3));
+		sp.getServer().runCommand(String.format("setblock %d %d %d soul_campfire", x - 3, y + 1, z - 3));
+		sp.getServer().runCommand("effect give @p resistance 120 4 true");
+		context.waitTicks(900);
+		boolean[] lit = sp.getServer().computeOnServer(server -> {
+			ServerLevel level = server.overworld();
+			return new boolean[]{campfireLit(level, x - 3, y, z + 3), campfireLit(level, x - 1, y, z + 1), campfireLit(level, x - 3, y, z - 3)};
+		});
+		System.out.println("[atmos-test] blizzard campfires lit: open " + lit[0] + ", roofed " + lit[1] + ", soul " + lit[2]);
+		check(!lit[0] && lit[1] && lit[2], "only the open campfire is snuffed out");
+		for (int[] o : new int[][]{{-1, 1, 1}, {-1, 4, 1}, {-3, 1, 3}, {-3, 1, -3}}) {
+			sp.getServer().runCommand(String.format("setblock %d %d %d air", x + o[0], y + o[1], z + o[2]));
+		}
 		sp.getServer().runCommand("atmos set blizzard 1");
 		context.waitTicks(10);
 		resetFrost(sp);

@@ -86,4 +86,9 @@ public class ShelterFixtureBlock extends HorizontalDirectionalBlock {
 	public BlockState mirror(BlockState state, Mirror mirror) {
 		return state.rotate(mirror.getRotation(state.getValue(FACING)));
 	}
+
+	@Override
+	protected com.mojang.serialization.MapCodec<? extends HorizontalDirectionalBlock> codec() {
+		return simpleCodec(p -> new ShelterFixtureBlock(p, this.fixture));
+	}
 }

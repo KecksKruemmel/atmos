@@ -1,5 +1,5 @@
 modLoader="javafml"
-loaderVersion="[47,)"
+loaderVersion="[4,)"
 license="LGPL-3.0-only"
 issueTrackerURL="https://github.com/KecksKruemmel/atmos/issues"
 
@@ -12,16 +12,21 @@ logoFile="assets/atmos/icon.png"
 authors="KecksKruemmel"
 description='''Weather that moves: pressure systems and fronts, local rain, thunderstorms, supercells, tornadoes, hail, blizzards, hurricanes, seasons and Nether storms. With sirens, a weather radar and shelters.'''
 
+[[mixins]]
+config="atmos.mixins.json"
+[[mixins]]
+config="atmos.client.mixins.json"
+
 [[dependencies.atmos]]
-modId="forge"
-mandatory=true
-versionRange="[47,)"
+modId="neoforge"
+type="required"
+versionRange="[21.1.0,)"
 ordering="NONE"
 side="BOTH"
 
 [[dependencies.atmos]]
 modId="minecraft"
-mandatory=true
-versionRange="[1.20.1,1.20.2)"
+type="required"
+versionRange="[1.21.1,1.21.2)"
 ordering="NONE"
 side="BOTH"

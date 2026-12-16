@@ -24,9 +24,9 @@ import net.minecraft.world.level.levelgen.structure.StructureStart;
 import net.minecraft.world.level.storage.loot.LootTable;
 
 public class VillageShelterFeature extends Feature<NoneFeatureConfiguration> {
-	public static final ResourceLocation LOOT = Frame.table("village_shelter");
-	public static final ResourceLocation SUPPLIES = Frame.table("village_shelter_supplies");
-	public static final ResourceLocation MEDICAL = Frame.table("village_shelter_medical");
+	public static final net.minecraft.resources.ResourceKey<net.minecraft.world.level.storage.loot.LootTable> LOOT = Frame.table("village_shelter");
+	public static final net.minecraft.resources.ResourceKey<net.minecraft.world.level.storage.loot.LootTable> SUPPLIES = Frame.table("village_shelter_supplies");
+	public static final net.minecraft.resources.ResourceKey<net.minecraft.world.level.storage.loot.LootTable> MEDICAL = Frame.table("village_shelter_medical");
 	private static final int FLOOR = -9, LOW = -8, HIGH = -5, CEIL = -4;
 	private static final int STAIR = 9;
 	private static final int[][] PROBES = {{-9, -STAIR}, {9, -STAIR}, {-9, 25}, {9, 25}, {0, 8}};

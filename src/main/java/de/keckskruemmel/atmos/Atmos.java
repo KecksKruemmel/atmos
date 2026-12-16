@@ -47,18 +47,15 @@ import net.minecraft.world.level.levelgen.feature.Feature;
 import net.minecraft.world.level.levelgen.feature.configurations.NoneFeatureConfiguration;
 import net.minecraft.world.level.material.MapColor;
 import net.minecraft.world.level.material.PushReaction;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.common.MinecraftForge;
-import net.minecraftforge.event.BuildCreativeModeTabContentsEvent;
-import net.minecraftforge.event.RegisterCommandsEvent;
-import net.minecraftforge.event.TickEvent;
-import net.minecraftforge.event.entity.player.PlayerEvent;
-import net.minecraftforge.event.server.ServerStoppedEvent;
-import net.minecraftforge.eventbus.api.IEventBus;
-import net.minecraftforge.fml.DistExecutor;
-import net.minecraftforge.fml.common.Mod;
-import net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext;
-import net.minecraftforge.registries.RegisterEvent;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.neoforge.common.NeoForge;
+import net.neoforged.neoforge.event.BuildCreativeModeTabContentsEvent;
+import net.neoforged.neoforge.event.RegisterCommandsEvent;
+import net.neoforged.neoforge.event.entity.player.PlayerEvent;
+import net.neoforged.neoforge.event.server.ServerStoppedEvent;
+import net.neoforged.bus.api.IEventBus;
+import net.neoforged.fml.common.Mod;
+import net.neoforged.neoforge.registries.RegisterEvent;
 
 @Mod(Atmos.MOD_ID)
 public class Atmos {
@@ -69,7 +66,7 @@ public class Atmos {
 	public static Block SIREN, SIREN_US, SIREN_PNEUMATIC, RADAR, SHELTER_SIGN, BUNKER_CONCRETE, BUNKER_FLOOR, BUNKER_PAINT, BUNKER_HAZARD,
 			STEEL_SHELF, WATER_CANISTER, VENTILATION_UNIT, EXIT_SIGN, FIRST_AID_CABINET, BUNKER_LAMP, BLAST_DOOR, SIREN_HEAD, SIREN_US_HEAD,
 			SIREN_PNEUMATIC_HEAD, HAIL;
-	public static final BlockSetType BLAST_DOOR_TYPE = BlockSetType.register(new BlockSetType("atmos_blast_door", true, SoundType.METAL,
+	public static final BlockSetType BLAST_DOOR_TYPE = BlockSetType.register(new BlockSetType("atmos_blast_door", true, true, true, BlockSetType.PressurePlateSensitivity.EVERYTHING, SoundType.METAL,
 			SoundEvents.IRON_DOOR_CLOSE, SoundEvents.IRON_DOOR_OPEN, SoundEvents.IRON_TRAPDOOR_CLOSE, SoundEvents.IRON_TRAPDOOR_OPEN,
 			SoundEvents.METAL_PRESSURE_PLATE_CLICK_OFF, SoundEvents.METAL_PRESSURE_PLATE_CLICK_ON, SoundEvents.STONE_BUTTON_CLICK_OFF,
 			SoundEvents.STONE_BUTTON_CLICK_ON));
@@ -81,22 +78,23 @@ public class Atmos {
 	private static final java.util.List<Block> BLOCK_ITEMS = new java.util.ArrayList<>();
 
 	public static ResourceLocation id(String path) {
-		return new ResourceLocation(MOD_ID, path);
+		return ResourceLocation.fromNamespaceAndPath(MOD_ID, path);
 	}
 
-	public Atmos() {
-		IEventBus modBus = FMLJavaModLoadingContext.get().getModEventBus();
+	public Atmos(IEventBus modBus, net.neoforged.fml.ModContainer container) {
 		modBus.addListener(this::register);
 		modBus.addListener(this::creativeTabs);
-		MinecraftForge.EVENT_BUS.addListener(this::serverTick);
-		MinecraftForge.EVENT_BUS.addListener(this::levelTick);
-		MinecraftForge.EVENT_BUS.addListener(this::stopped);
-		MinecraftForge.EVENT_BUS.addListener(this::commands);
-		MinecraftForge.EVENT_BUS.addListener(this::loggedOut);
-		MinecraftForge.EVENT_BUS.addListener(this::fluidSource);
-		AtmosNet.register();
+		NeoForge.EVENT_BUS.addListener(this::serverTick);
+		NeoForge.EVENT_BUS.addListener(this::levelTick);
+		NeoForge.EVENT_BUS.addListener(this::stopped);
+		NeoForge.EVENT_BUS.addListener(this::commands);
+		NeoForge.EVENT_BUS.addListener(this::loggedOut);
+		NeoForge.EVENT_BUS.addListener(this::fluidSource);
+		modBus.addListener(AtmosNet::register);
 		AtmosNet.serverHandler = Atmos::serverMessage;
-		DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> () -> de.keckskruemmel.atmos.client.AtmosClient.init(modBus));
+		if (net.neoforged.fml.loading.FMLEnvironment.dist == Dist.CLIENT) {
+			de.keckskruemmel.atmos.client.AtmosClient.init(modBus, container);
+		}
 	}
 
 	private void register(RegisterEvent event) {
@@ -136,7 +134,7 @@ public class Atmos {
 					BlockBehaviour.Properties.of().mapColor(MapColor.SNOW).strength(1f).sound(SoundType.METAL).noCollission().noOcclusion());
 			BUNKER_LAMP = r.block("bunker_lamp", BunkerLampBlock::new, BlockBehaviour.Properties.of()
 					.mapColor(MapColor.METAL).strength(1f).sound(SoundType.METAL).noCollission().noOcclusion().lightLevel(s -> 14));
-			BLAST_DOOR = r.block("blast_door", p -> new DoorBlock(p, BLAST_DOOR_TYPE), BlockBehaviour.Properties.of()
+			BLAST_DOOR = r.block("blast_door", p -> new DoorBlock(BLAST_DOOR_TYPE, p), BlockBehaviour.Properties.of()
 					.mapColor(MapColor.METAL).strength(5f, 18f).sound(SoundType.METAL).requiresCorrectToolForDrops().noOcclusion()
 					.pushReaction(PushReaction.DESTROY));
 			SIREN_HEAD = r.plain("siren_head", new Block(BlockBehaviour.Properties.of().noOcclusion().noLootTable()));
@@ -147,12 +145,12 @@ public class Atmos {
 		});
 		event.register(Registries.ITEM, helper -> {
 			for (Block block : BLOCK_ITEMS) {
-				helper.register(net.minecraftforge.registries.ForgeRegistries.BLOCKS.getKey(block), new BlockItem(block, new Item.Properties()));
+				helper.register(net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(block), new BlockItem(block, new Item.Properties()));
 			}
 			CANNED_FOOD = item(helper, "canned_food", new Item(new Item.Properties().food(new FoodProperties.Builder().nutrition(6)
-					.saturationMod(0.8f).build())));
+					.saturationModifier(0.8f).build())));
 			EMERGENCY_RATION = item(helper, "emergency_ration", new Item(new Item.Properties().food(new FoodProperties.Builder().nutrition(4)
-					.saturationMod(0.6f).alwaysEat().build())));
+					.saturationModifier(0.6f).alwaysEdible().build())));
 			FIRST_AID_KIT = item(helper, "first_aid_kit", new FirstAidKitItem(new Item.Properties().stacksTo(16)));
 			WEATHER_RADIO = item(helper, "weather_radio", new WeatherRadioItem(new Item.Properties().stacksTo(1)));
 		});
@@ -233,15 +231,13 @@ public class Atmos {
 		}
 	}
 
-	private void serverTick(TickEvent.ServerTickEvent event) {
-		if (event.phase == TickEvent.Phase.END) {
-			WeatherManager.tick(event.getServer());
-			NetherWeather.tick(event.getServer());
-		}
+	private void serverTick(net.neoforged.neoforge.event.tick.ServerTickEvent.Post event) {
+		WeatherManager.tick(event.getServer());
+		NetherWeather.tick(event.getServer());
 	}
 
-	private void levelTick(TickEvent.LevelTickEvent event) {
-		if (event.phase == TickEvent.Phase.END && event.level instanceof ServerLevel level) {
+	private void levelTick(net.neoforged.neoforge.event.tick.LevelTickEvent.Post event) {
+		if (event.getLevel() instanceof ServerLevel level) {
 			ShelterAlarm.tick(level);
 		}
 	}
@@ -255,9 +251,9 @@ public class Atmos {
 		AtmosCommand.register(event.getDispatcher());
 	}
 
-	private void fluidSource(net.minecraftforge.event.level.BlockEvent.CreateFluidSourceEvent event) {
+	private void fluidSource(net.neoforged.neoforge.event.level.block.CreateFluidSourceEvent event) {
 		if (event.getLevel() instanceof ServerLevel level && de.keckskruemmel.atmos.sim.StormSurge.nearSurge(level, event.getPos())) {
-			event.setResult(net.minecraftforge.eventbus.api.Event.Result.DENY);
+			event.setCanConvert(false);
 		}
 	}
 

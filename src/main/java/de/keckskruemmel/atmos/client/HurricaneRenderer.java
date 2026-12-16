@@ -31,7 +31,7 @@ public final class HurricaneRenderer {
 	public static void draw(Matrix4f pose, MultiBufferSource consumers, Vec3 cam) {
 		Minecraft mc = Minecraft.getInstance();
 		ClientLevel level = mc.level;
-		float partial = mc.getFrameTime();
+		float partial = mc.getTimer().getGameTimeDeltaPartialTick(false);
 		List<Hurricane> all = StormClient.hurricanes(partial);
 		if (level == null || all.isEmpty()) {
 			return;

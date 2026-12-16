@@ -17,7 +17,7 @@ import net.minecraft.world.level.storage.loot.BuiltInLootTables;
 import net.minecraft.world.level.storage.loot.LootTable;
 
 public class GarageShelterFeature extends Feature<NoneFeatureConfiguration> {
-	public static final ResourceLocation LOOT = Frame.table("garage_shelter");
+	public static final net.minecraft.resources.ResourceKey<net.minecraft.world.level.storage.loot.LootTable> LOOT = Frame.table("garage_shelter");
 	private static final int[][] PROBES = {{0, 3}, {-3, -1}, {3, -1}, {-3, 8}, {3, 8}};
 
 	public GarageShelterFeature(Codec<NoneFeatureConfiguration> codec) {

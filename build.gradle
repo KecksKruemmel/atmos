@@ -1,73 +1,28 @@
 plugins {
-    id 'eclipse'
-    id 'idea'
-    id 'net.minecraftforge.gradle' version '[6.0.24,6.2)'
-    id 'org.spongepowered.mixin' version '0.7.38'
+    id 'java-library'
+    id 'net.neoforged.moddev' version '2.0.150'
 }
 
-version = "${mod_version}+forge-${minecraft_version}"
+version = "${mod_version}+neoforge-${minecraft_version}"
 group = maven_group
 base { archivesName = 'atmos' }
-jarJar.enable()
 
-java.toolchain.languageVersion = JavaLanguageVersion.of(17)
+java.toolchain.languageVersion = JavaLanguageVersion.of(21)
 
-minecraft {
-    mappings channel: 'official', version: minecraft_version
-    copyIdeResources = true
-    accessTransformer = file('src/main/resources/META-INF/accesstransformer.cfg')
+neoForge {
+    version = neo_version
     runs {
-        configureEach {
-            workingDirectory project.file('run')
-            property 'forge.logging.console.level', 'info'
-            property 'mixin.env.remapRefMap', 'true'
-            property 'mixin.env.refMapRemappingFile', "${projectDir}/build/createSrgToMcp/output.srg"
-            mods { atmos { source sourceSets.main } }
-        }
-        client {}
-        server { args '--nogui' }
+        client { client() }
+        server { server(); programArgument '--nogui' }
     }
-}
-
-mixin {
-    add sourceSets.main, 'atmos.refmap.json'
-    config 'atmos.mixins.json'
-    config 'atmos.client.mixins.json'
-}
-
-repositories {
-    maven { url = 'https://maven.minecraftforge.net/' }
-}
-
-dependencies {
-    minecraft "net.minecraftforge:forge:${minecraft_version}-${forge_version}"
-    annotationProcessor 'org.spongepowered:mixin:0.8.5:processor'
-    compileOnly(annotationProcessor('io.github.llamalad7:mixinextras-common:0.4.1'))
-    implementation('io.github.llamalad7:mixinextras-forge:0.4.1')
-    jarJar('io.github.llamalad7:mixinextras-forge:0.4.1') { jarJar.ranged(it, '[0.4.1,)') }
+    mods {
+        atmos { sourceSet sourceSets.main }
+    }
 }
 
 processResources {
     inputs.property 'version', mod_version
-    filesMatching('META-INF/mods.toml') { expand 'version': mod_version }
+    filesMatching('META-INF/neoforge.mods.toml') { expand 'version': mod_version }
 }
-
-jar {
-    manifest {
-        attributes([
-            'Specification-Title'   : 'atmos',
-            'Specification-Vendor'  : 'KecksKruemmel',
-            'Implementation-Title'  : 'Atmos: Weather',
-            'Implementation-Version': mod_version,
-            'MixinConfigs'          : 'atmos.mixins.json,atmos.client.mixins.json'
-        ])
-    }
-    finalizedBy 'reobfJar'
-}
-
-tasks.jarJar { archiveClassifier = '' }
-jar { archiveClassifier = 'slim' }
-reobf { jarJar {} }
-tasks.jarJar.finalizedBy('reobfJarJar')
 
 tasks.withType(JavaCompile).configureEach { options.encoding = 'UTF-8'; options.compilerArgs += ['-Xmaxerrs', '3000'] }

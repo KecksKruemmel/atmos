@@ -27,7 +27,7 @@ public class FirstAidKitItem extends Item {
 			player.heal(HEAL);
 			player.removeEffect(MobEffects.POISON);
 			player.removeEffect(MobEffects.WITHER);
-			level.playSound(null, player.blockPosition(), SoundEvents.ARMOR_EQUIP_LEATHER, SoundSource.PLAYERS, 1f, 1.2f);
+			level.playSound(null, player.blockPosition(), SoundEvents.ARMOR_EQUIP_LEATHER.value(), SoundSource.PLAYERS, 1f, 1.2f);
 			player.getCooldowns().addCooldown(this, COOLDOWN);
 			if (!player.getAbilities().instabuild) {
 				stack.shrink(1);

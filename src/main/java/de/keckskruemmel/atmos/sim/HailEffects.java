@@ -4,7 +4,7 @@ import java.util.List;
 
 import de.keckskruemmel.atmos.Atmos;
 import de.keckskruemmel.atmos.block.HailBlock;
-import net.minecraftforge.common.Tags;
+import net.neoforged.neoforge.common.Tags;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
@@ -92,7 +92,7 @@ public final class HailEffects {
 		if (state.is(BlockTags.FLOWERS) || state.is(BlockTags.CROPS)) {
 			return 0.12 * size;
 		}
-		if (state.is(Tags.Blocks.GLASS)) {
+		if (state.is(Tags.Blocks.GLASS_BLOCKS)) {
 			return 0.1 * Math.max(0, size - 1.5);
 		}
 		if (state.is(Tags.Blocks.GLASS_PANES)) {
@@ -148,7 +148,7 @@ public final class HailEffects {
 		if (size >= 1 && !p.isSpectator() && exposed(level, p.getX(), p.getEyeY(), p.getZ()) && rnd.nextDouble() < HURT_CHANCE) {
 			ItemStack helmet = p.getItemBySlot(EquipmentSlot.HEAD);
 			if (!helmet.isEmpty()) {
-				helmet.hurtAndBreak(Math.max(1, (int) Math.ceil(size / 2)), p, e -> e.broadcastBreakEvent(EquipmentSlot.HEAD));
+				helmet.hurtAndBreak(Math.max(1, (int) Math.ceil(size / 2)), p, EquipmentSlot.HEAD);
 			}
 			p.hurt(source, damage(size, !p.getItemBySlot(EquipmentSlot.HEAD).isEmpty()));
 		}

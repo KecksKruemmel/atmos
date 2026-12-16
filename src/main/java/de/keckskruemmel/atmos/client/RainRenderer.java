@@ -39,7 +39,7 @@ public final class RainRenderer {
 		float density = Mth.clamp(0.15f + 0.85f * rain, 0, 1);
 		float perBlock = Mth.lerp(rain, 0.42f, 0.2f), fall = Mth.lerp(rain, 0.3f, 0.55f);
 		float alpha = Mth.lerp(rain, 0.5f, 1.0f) * Math.min(1, rain / 0.15f);
-		float time = mc.level.getGameTime() + mc.getFrameTime();
+		float time = mc.level.getGameTime() + mc.getTimer().getGameTimeDeltaPartialTick(false);
 		int passes = rain > 0.55f ? 2 : 1;
 		float maxDist2 = state.radius * state.radius;
 		VertexConsumer vc = buffers.getBuffer(AtmosRenderTypes.weather(TEXTURE));

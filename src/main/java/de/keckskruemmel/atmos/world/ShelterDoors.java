@@ -27,11 +27,11 @@ public final class ShelterDoors extends SavedData {
 	public final Map<GlobalPos, Opened> opened = new HashMap<>();
 
 	public static ShelterDoors get(ServerLevel level) {
-		return level.getServer().overworld().getDataStorage().computeIfAbsent(ShelterDoors::load, ShelterDoors::new, NAME);
+		return level.getServer().overworld().getDataStorage().computeIfAbsent(new SavedData.Factory<>(ShelterDoors::new, (tag, registries) -> ShelterDoors.load(tag)), NAME);
 	}
 
 	@Override
-	public CompoundTag save(CompoundTag out) {
+	public CompoundTag save(CompoundTag out, net.minecraft.core.HolderLookup.Provider registries) {
 		out.merge(saveTag());
 		return out;
 	}

@@ -16,7 +16,7 @@ import net.minecraft.world.level.levelgen.feature.configurations.NoneFeatureConf
 import net.minecraft.world.level.storage.loot.LootTable;
 
 public class HouseShelterFeature extends Feature<NoneFeatureConfiguration> {
-	public static final ResourceLocation LOOT = Frame.table("house_shelter");
+	public static final net.minecraft.resources.ResourceKey<net.minecraft.world.level.storage.loot.LootTable> LOOT = Frame.table("house_shelter");
 	private static final int[][] PROBES = {{0, 5}, {0, -7}, {-4, -1}, {4, -1}, {-4, 9}, {4, 9}, {0, 11}};
 
 	public HouseShelterFeature(Codec<NoneFeatureConfiguration> codec) {

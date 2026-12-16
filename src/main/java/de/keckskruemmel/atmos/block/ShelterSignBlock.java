@@ -60,4 +60,9 @@ public class ShelterSignBlock extends HorizontalDirectionalBlock {
 	public BlockState updateShape(BlockState state, Direction direction, BlockState neighbor, LevelAccessor level, BlockPos pos, BlockPos neighborPos) {
 		return direction == state.getValue(FACING).getOpposite() && !canSurvive(state, level, pos) ? Blocks.AIR.defaultBlockState() : state;
 	}
+
+	@Override
+	protected com.mojang.serialization.MapCodec<? extends HorizontalDirectionalBlock> codec() {
+		return simpleCodec(p -> new ShelterSignBlock(p));
+	}
 }

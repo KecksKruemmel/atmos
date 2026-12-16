@@ -1,68 +1,100 @@
 package de.keckskruemmel.atmos.net;
 
+import java.util.List;
 import java.util.function.BiConsumer;
 import java.util.function.Consumer;
 import java.util.function.Function;
-import java.util.function.Supplier;
 
 import de.keckskruemmel.atmos.Atmos;
 import net.minecraft.network.FriendlyByteBuf;
+import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraftforge.network.NetworkDirection;
-import net.minecraftforge.network.NetworkEvent;
-import net.minecraftforge.network.NetworkRegistry;
-import net.minecraftforge.network.PacketDistributor;
-import net.minecraftforge.network.simple.SimpleChannel;
+import net.neoforged.neoforge.network.PacketDistributor;
+import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
 
-/**
- * Forge replacement for the Fabric payload registry. Every payload keeps its own
- * write/read pair; clientbound messages are handed to {@link #clientHandler},
- * which the client entrypoint installs, so this class never touches client code.
- */
 public final class AtmosNet {
-	private static final String VERSION = "1";
-	public static final SimpleChannel CHANNEL = NetworkRegistry.newSimpleChannel(Atmos.id("main"), () -> VERSION, VERSION::equals,
-			VERSION::equals);
 	public static Consumer<Object> clientHandler = msg -> {
 	};
 	public static BiConsumer<ServerPlayer, Object> serverHandler = (player, msg) -> {
 	};
-	private static int nextId;
+
+	private record Entry<T>(Class<T> type, BiConsumer<T, FriendlyByteBuf> write, Function<FriendlyByteBuf, T> read) {
+		void encode(Object msg, FriendlyByteBuf buf) {
+			write.accept(type.cast(msg), buf);
+		}
+	}
+
+	private static final List<Entry<?>> ENTRIES = List.of(
+			new Entry<>(WeatherSyncPayload.class, WeatherSyncPayload::write, WeatherSyncPayload::read),
+			new Entry<>(RadarPayload.class, RadarPayload::write, RadarPayload::read),
+			new Entry<>(CloudPayload.class, CloudPayload::write, CloudPayload::read),
+			new Entry<>(SettingsPayload.class, SettingsPayload::write, SettingsPayload::read),
+			new Entry<>(StormPayload.class, StormPayload::write, StormPayload::read),
+			new Entry<>(NetherPayload.class, NetherPayload::write, NetherPayload::read),
+			new Entry<>(RadarRequestPayload.class, RadarRequestPayload::write, RadarRequestPayload::read),
+			new Entry<>(SettingsChangePayload.class, SettingsChangePayload::write, SettingsChangePayload::read));
+	private static final int FIRST_SERVERBOUND = 6;
+
+	public record ToClient(Object msg) implements CustomPacketPayload {
+		public static final Type<ToClient> TYPE = new Type<>(Atmos.id("to_client"));
+
+		@Override
+		public Type<ToClient> type() {
+			return TYPE;
+		}
+	}
+
+	public record ToServer(Object msg) implements CustomPacketPayload {
+		public static final Type<ToServer> TYPE = new Type<>(Atmos.id("to_server"));
+
+		@Override
+		public Type<ToServer> type() {
+			return TYPE;
+		}
+	}
 
 	private AtmosNet() {
 	}
 
-	public static void register() {
-		toClient(WeatherSyncPayload.class, WeatherSyncPayload::write, WeatherSyncPayload::read);
-		toClient(RadarPayload.class, RadarPayload::write, RadarPayload::read);
-		toClient(CloudPayload.class, CloudPayload::write, CloudPayload::read);
-		toClient(SettingsPayload.class, SettingsPayload::write, SettingsPayload::read);
-		toClient(StormPayload.class, StormPayload::write, StormPayload::read);
-		toClient(NetherPayload.class, NetherPayload::write, NetherPayload::read);
-		toServer(RadarRequestPayload.class, RadarRequestPayload::write, RadarRequestPayload::read);
-		toServer(SettingsChangePayload.class, SettingsChangePayload::write, SettingsChangePayload::read);
+	private static void write(FriendlyByteBuf buf, Object msg) {
+		for (int i = 0; i < ENTRIES.size(); i++) {
+			if (ENTRIES.get(i).type == msg.getClass()) {
+				buf.writeByte(i);
+				ENTRIES.get(i).encode(msg, buf);
+				return;
+			}
+		}
+		throw new IllegalArgumentException(msg.getClass().getName());
 	}
 
-	private static <T> void toClient(Class<T> type, BiConsumer<T, FriendlyByteBuf> write, Function<FriendlyByteBuf, T> read) {
-		CHANNEL.messageBuilder(type, nextId++, NetworkDirection.PLAY_TO_CLIENT).encoder(write).decoder(read)
-				.consumerMainThread((T msg, Supplier<NetworkEvent.Context> ctx) -> clientHandler.accept(msg)).add();
+	private static Object read(FriendlyByteBuf buf, boolean serverbound) {
+		int i = buf.readUnsignedByte();
+		if (i >= ENTRIES.size() || (i >= FIRST_SERVERBOUND) != serverbound) {
+			throw new IllegalArgumentException("Bad Atmos message id " + i);
+		}
+		return ENTRIES.get(i).read.apply(buf);
 	}
 
-	private static <T> void toServer(Class<T> type, BiConsumer<T, FriendlyByteBuf> write, Function<FriendlyByteBuf, T> read) {
-		CHANNEL.messageBuilder(type, nextId++, NetworkDirection.PLAY_TO_SERVER).encoder(write).decoder(read)
-				.consumerMainThread((T msg, Supplier<NetworkEvent.Context> ctx) -> {
-					ServerPlayer player = ctx.get().getSender();
-					if (player != null) {
-						serverHandler.accept(player, msg);
+	public static void register(RegisterPayloadHandlersEvent event) {
+		var registrar = event.registrar("1");
+		registrar.playToClient(ToClient.TYPE,
+				StreamCodec.<FriendlyByteBuf, ToClient>of((buf, p) -> write(buf, p.msg), buf -> new ToClient(read(buf, false))),
+				(p, ctx) -> clientHandler.accept(p.msg));
+		registrar.playToServer(ToServer.TYPE,
+				StreamCodec.<FriendlyByteBuf, ToServer>of((buf, p) -> write(buf, p.msg), buf -> new ToServer(read(buf, true))),
+				(p, ctx) -> {
+					if (ctx.player() instanceof ServerPlayer player) {
+						serverHandler.accept(player, p.msg);
 					}
-				}).add();
+				});
 	}
 
 	public static void send(ServerPlayer player, Object msg) {
-		CHANNEL.send(PacketDistributor.PLAYER.with(() -> player), msg);
+		PacketDistributor.sendToPlayer(player, new ToClient(msg));
 	}
 
 	public static void sendToServer(Object msg) {
-		CHANNEL.sendToServer(msg);
+		PacketDistributor.sendToServer(new ToServer(msg));
 	}
 }

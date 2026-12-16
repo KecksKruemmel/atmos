@@ -12,7 +12,7 @@ import net.minecraft.world.phys.Vec3;
 import org.joml.Matrix4f;
 
 public final class BlizzardRenderer {
-	private static final ResourceLocation SNOW = new ResourceLocation("textures/environment/snow.png");
+	private static final ResourceLocation SNOW = ResourceLocation.withDefaultNamespace("textures/environment/snow.png");
 	static final float TAKE_OVER = 0.15f;
 	private static final double CURTAIN_BOTTOM = 40, CURTAIN_TOP = 160;
 	private static final int SECTORS = 48;
@@ -32,7 +32,7 @@ public final class BlizzardRenderer {
 		double speed = Math.hypot(ClientWeather.windX, ClientWeather.windZ) + 1e-3;
 		float ux = (float) (ClientWeather.windX / speed), uz = (float) (ClientWeather.windZ / speed);
 		float lean = (float) Math.min(1.6, speed / 55);
-		float time = mc.level.getGameTime() + mc.getFrameTime();
+		float time = mc.level.getGameTime() + mc.getTimer().getGameTimeDeltaPartialTick(false);
 		float alpha = Math.min(1, (b - TAKE_OVER) / 0.3f);
 		float maxDist2 = state.radius * state.radius;
 		VertexConsumer vc = buffers.getBuffer(AtmosRenderTypes.weather(SNOW));
@@ -65,8 +65,8 @@ public final class BlizzardRenderer {
 			return;
 		}
 		Minecraft mc = Minecraft.getInstance();
-		double time = mc.level.getGameTime() + mc.getFrameTime();
-		double since = StormClient.since() + mc.getFrameTime();
+		double time = mc.level.getGameTime() + mc.getTimer().getGameTimeDeltaPartialTick(false);
+		double since = StormClient.since() + mc.getTimer().getGameTimeDeltaPartialTick(false);
 		TornadoRenderer.pass(consumers, CURTAIN, buf -> {
 			for (StormPayload.BlizzardInfo b : all) {
 				double x = b.x() + b.vx() * since, z = b.z() + b.vz() * since;

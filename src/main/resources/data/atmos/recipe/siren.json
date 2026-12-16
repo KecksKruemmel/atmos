@@ -2,25 +2,25 @@
   "type": "minecraft:crafting_shaped",
   "category": "redstone",
   "pattern": [
-    " Q ",
-    "ICI",
+    "IGI",
+    "INI",
     "IRI"
   ],
   "key": {
-    "Q": {
-      "item": "minecraft:quartz_block"
-    },
     "I": {
       "item": "minecraft:iron_ingot"
     },
-    "C": {
-      "item": "minecraft:compass"
+    "G": {
+      "item": "minecraft:iron_bars"
+    },
+    "N": {
+      "item": "minecraft:note_block"
     },
     "R": {
-      "item": "minecraft:redstone_block"
+      "item": "minecraft:redstone"
     }
   },
   "result": {
-    "item": "atmos:radar"
+    "id": "atmos:siren"
   }
 }

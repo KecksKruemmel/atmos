@@ -21,6 +21,6 @@
     }
   },
   "result": {
-    "item": "atmos:weather_radio"
+    "id": "atmos:weather_radio"
   }
 }

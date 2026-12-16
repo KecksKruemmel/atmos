@@ -33,10 +33,10 @@ import net.minecraft.world.level.storage.loot.LootTable;
 record Frame(WorldGenLevel level, BlockPos origin, Rotation rotation) {
 	static final Block CONCRETE = Atmos.BUNKER_CONCRETE;
 	static final Block FLOOR = Atmos.BUNKER_FLOOR;
-	static final ResourceLocation SUPPLIES = table("shelter_supplies");
+	static final net.minecraft.resources.ResourceKey<net.minecraft.world.level.storage.loot.LootTable> SUPPLIES = table("shelter_supplies");
 
-	static ResourceLocation table(String name) {
-		return Atmos.id("chests/" + name);
+	static net.minecraft.resources.ResourceKey<net.minecraft.world.level.storage.loot.LootTable> table(String name) {
+		return net.minecraft.resources.ResourceKey.create(net.minecraft.core.registries.Registries.LOOT_TABLE, Atmos.id("chests/" + name));
 	}
 
 	BlockPos at(int x, int y, int z) {
@@ -115,9 +115,9 @@ record Frame(WorldGenLevel level, BlockPos origin, Rotation rotation) {
 		}
 	}
 
-	void loot(int x, int y, int z, BlockState container, RandomSource random, ResourceLocation table) {
+	void loot(int x, int y, int z, BlockState container, RandomSource random, net.minecraft.resources.ResourceKey<net.minecraft.world.level.storage.loot.LootTable> table) {
 		set(x, y, z, container);
-		net.minecraft.world.level.block.entity.RandomizableContainerBlockEntity.setLootTable(level, random, at(x, y, z), table);
+		net.minecraft.world.RandomizableContainer.setBlockEntityLootTable(level, random, at(x, y, z), table);
 	}
 
 	int surface(int x, int z) {

@@ -66,7 +66,7 @@ public final class AtmosFog {
 		}
 	}
 
-	public static boolean apply(net.minecraftforge.client.event.ViewportEvent.RenderFog event) {
+	public static boolean apply(net.neoforged.neoforge.client.event.ViewportEvent.RenderFog event) {
 		float vis = visibility();
 		if (vis >= CLEAR || event.getFarPlaneDistance() <= vis) {
 			return false;

@@ -117,6 +117,8 @@
   "atmos.radar.tropical_storm": "TS",
   "atmos.radar.hurricane_warning": "HURRICANE WARNING category %s: %s m %s, moving %s, wind %s km/h",
   "atmos.radar.tropical_storm_warning": "Tropical storm: %s m %s, moving %s",
+  "atmos.blizzard.approaching": "Blizzard approaching: %s m %s. Find a roof and a fire.",
+  "atmos.blizzard.here": "A blizzard is hitting you. Get inside.",
   "atmos.radar.blizzard_warning": "Blizzard warning: %s m %s",
   "atmos.season.spring": "Spring",
   "atmos.season.summer": "Summer",

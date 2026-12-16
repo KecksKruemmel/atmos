@@ -71,4 +71,9 @@ public class BunkerLampBlock extends FaceAttachedHorizontalDirectionalBlock {
 	public BlockState mirror(BlockState state, Mirror mirror) {
 		return state.rotate(mirror.getRotation(state.getValue(FACING)));
 	}
+
+	@Override
+	protected com.mojang.serialization.MapCodec<? extends FaceAttachedHorizontalDirectionalBlock> codec() {
+		return simpleCodec(p -> new BunkerLampBlock(p));
+	}
 }

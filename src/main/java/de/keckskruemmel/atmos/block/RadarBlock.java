@@ -19,7 +19,7 @@ public class RadarBlock extends Block {
 	}
 
 	@Override
-	public InteractionResult use(BlockState state, Level level, BlockPos pos, Player player, net.minecraft.world.InteractionHand hand, BlockHitResult hit) {
+	protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
 		if (level instanceof ServerLevel server && player instanceof ServerPlayer sp) {
 			if (server.dimension() != Level.OVERWORLD) {
 				return InteractionResult.FAIL;

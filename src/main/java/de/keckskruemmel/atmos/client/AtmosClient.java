@@ -27,16 +27,14 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.material.FogType;
 import net.minecraft.world.phys.Vec3;
-import net.minecraftforge.client.ConfigScreenHandler;
-import net.minecraftforge.client.event.ClientPlayerNetworkEvent;
-import net.minecraftforge.client.event.RegisterKeyMappingsEvent;
-import net.minecraftforge.client.event.RenderLevelStageEvent;
-import net.minecraftforge.client.event.ViewportEvent;
-import net.minecraftforge.common.MinecraftForge;
-import net.minecraftforge.event.TickEvent;
-import net.minecraftforge.eventbus.api.IEventBus;
-import net.minecraftforge.fml.ModLoadingContext;
-import net.minecraftforge.fml.event.lifecycle.FMLClientSetupEvent;
+import net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent;
+import net.neoforged.neoforge.client.event.RegisterKeyMappingsEvent;
+import net.neoforged.neoforge.client.event.RenderLevelStageEvent;
+import net.neoforged.neoforge.client.event.ViewportEvent;
+import net.neoforged.neoforge.common.NeoForge;
+import net.neoforged.bus.api.IEventBus;
+import net.neoforged.fml.ModLoadingContext;
+import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
 import org.joml.Vector4f;
 import org.lwjgl.glfw.GLFW;
 
@@ -49,21 +47,21 @@ public final class AtmosClient {
 	private AtmosClient() {
 	}
 
-	public static void init(IEventBus modBus) {
+	public static void init(IEventBus modBus, net.neoforged.fml.ModContainer container) {
 		AtmosNet.clientHandler = AtmosClient::receive;
 		modBus.addListener((RegisterKeyMappingsEvent e) -> e.register(SETTINGS));
 		modBus.addListener((FMLClientSetupEvent e) -> e.enqueueWork(() -> {
 			BlockEntityRenderers.register(Atmos.SIREN_ENTITY, context -> new SirenHeadRenderer());
 			SirenBlockEntity.clientTick = SirenSound::tick;
 		}));
-		ModLoadingContext.get().registerExtensionPoint(ConfigScreenHandler.ConfigScreenFactory.class,
-				() -> new ConfigScreenHandler.ConfigScreenFactory((mc, parent) -> new SettingsScreen(parent, null)));
-		MinecraftForge.EVENT_BUS.addListener(AtmosClient::tick);
-		MinecraftForge.EVENT_BUS.addListener(AtmosClient::render);
-		MinecraftForge.EVENT_BUS.addListener(AtmosClient::fog);
-		MinecraftForge.EVENT_BUS.addListener(AtmosClient::fogColor);
-		MinecraftForge.EVENT_BUS.addListener((ClientPlayerNetworkEvent.LoggingIn e) -> UpdateCheck.onJoin(Minecraft.getInstance()));
-		MinecraftForge.EVENT_BUS.addListener((ClientPlayerNetworkEvent.LoggingOut e) -> {
+		container.registerExtensionPoint(net.neoforged.neoforge.client.gui.IConfigScreenFactory.class,
+				(c, parent) -> new SettingsScreen(parent, null));
+		NeoForge.EVENT_BUS.addListener(AtmosClient::tick);
+		NeoForge.EVENT_BUS.addListener(AtmosClient::render);
+		NeoForge.EVENT_BUS.addListener(AtmosClient::fog);
+		NeoForge.EVENT_BUS.addListener(AtmosClient::fogColor);
+		NeoForge.EVENT_BUS.addListener((ClientPlayerNetworkEvent.LoggingIn e) -> UpdateCheck.onJoin(Minecraft.getInstance()));
+		NeoForge.EVENT_BUS.addListener((ClientPlayerNetworkEvent.LoggingOut e) -> {
 			ClientWeather.reset();
 			NetherClient.reset();
 		});
@@ -72,7 +70,7 @@ public final class AtmosClient {
 	/** True when the connected server runs Atmos too. */
 	public static boolean serverHasMod() {
 		ClientPacketListener connection = Minecraft.getInstance().getConnection();
-		return connection != null && AtmosNet.CHANNEL.isRemotePresent(connection.getConnection());
+		return connection != null && connection.hasChannel(AtmosNet.ToServer.TYPE);
 	}
 
 	private static void receive(Object msg) {
@@ -161,10 +159,7 @@ public final class AtmosClient {
 		event.setBlue(color.z);
 	}
 
-	private static void tick(TickEvent.ClientTickEvent event) {
-		if (event.phase != TickEvent.Phase.END) {
-			return;
-		}
+	private static void tick(net.neoforged.neoforge.client.event.ClientTickEvent.Post event) {
 		Minecraft mc = Minecraft.getInstance();
 		Season.clientThread = Thread.currentThread();
 		SeasonColors.tick(mc);

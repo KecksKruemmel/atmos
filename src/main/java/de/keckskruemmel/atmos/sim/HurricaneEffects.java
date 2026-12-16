@@ -3,7 +3,7 @@ package de.keckskruemmel.atmos.sim;
 import java.util.ArrayList;
 import java.util.List;
 
-import net.minecraftforge.common.Tags;
+import net.neoforged.neoforge.common.Tags;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -67,7 +67,7 @@ public final class HurricaneEffects {
 		if (s.is(Tags.Blocks.GLASS_PANES)) {
 			return 0.3 * f;
 		}
-		if (s.is(Tags.Blocks.GLASS)) {
+		if (s.is(Tags.Blocks.GLASS_BLOCKS)) {
 			return speed >= Hurricane.CATEGORY[1] ? 0.2 * f : 0;
 		}
 		if (s.canBeReplaced() && !s.is(Blocks.SNOW) || s.is(BlockTags.FLOWERS) || s.is(BlockTags.CROPS)) {

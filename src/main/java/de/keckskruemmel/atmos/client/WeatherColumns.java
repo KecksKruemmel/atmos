@@ -22,7 +22,7 @@ import net.minecraft.world.phys.Vec3;
  * Holds the rain and snow columns around the camera for one frame.
  */
 public final class WeatherColumns {
-	private static final ResourceLocation SNOW = new ResourceLocation("textures/environment/snow.png");
+	private static final ResourceLocation SNOW = ResourceLocation.withDefaultNamespace("textures/environment/snow.png");
 
 	public record ColumnInstance(int x, int z, int bottomY, int topY, float uOffset, float vOffset, int lightCoords) {
 	}
@@ -118,6 +118,6 @@ public final class WeatherColumns {
 	}
 
 	static void vertex(VertexConsumer vc, float x, float y, float z, float u, float v, int argb, int light) {
-		vc.vertex(x, y, z).uv(u, v).color(argb >> 16 & 0xFF, argb >> 8 & 0xFF, argb & 0xFF, argb >>> 24).uv2(light).endVertex();
+		vc.addVertex(x, y, z).setUv(u, v).setColor(argb >> 16 & 0xFF, argb >> 8 & 0xFF, argb & 0xFF, argb >>> 24).setLight(light);
 	}
 }

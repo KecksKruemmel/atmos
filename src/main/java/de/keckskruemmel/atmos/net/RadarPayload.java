@@ -50,13 +50,13 @@ public record RadarPayload(boolean open, BlockPos pos, int cx, int cz, int scale
 			buf.writeVarInt(m.z);
 			buf.writeFloat(m.vx);
 			buf.writeFloat(m.vz);
-			buf.writeComponent(m.label);
+			net.minecraft.network.chat.ComponentSerialization.TRUSTED_CONTEXT_FREE_STREAM_CODEC.encode(buf, m.label);
 		}
 		n = Math.min(lines.size(), MAX_LINES);
 		buf.writeVarInt(n);
 		for (Line l : lines.subList(0, n)) {
 			buf.writeInt(l.color);
-			buf.writeComponent(l.text);
+			net.minecraft.network.chat.ComponentSerialization.TRUSTED_CONTEXT_FREE_STREAM_CODEC.encode(buf, l.text);
 		}
 	}
 
@@ -73,12 +73,12 @@ public record RadarPayload(boolean open, BlockPos pos, int cx, int cz, int scale
 		n = Math.min(buf.readVarInt(), MAX_MARKERS);
 		List<Marker> markers = new ArrayList<>(n);
 		for (int i = 0; i < n; i++) {
-			markers.add(new Marker(buf.readVarInt(), buf.readVarInt(), buf.readVarInt(), buf.readFloat(), buf.readFloat(), buf.readComponent()));
+			markers.add(new Marker(buf.readVarInt(), buf.readVarInt(), buf.readVarInt(), buf.readFloat(), buf.readFloat(), net.minecraft.network.chat.ComponentSerialization.TRUSTED_CONTEXT_FREE_STREAM_CODEC.decode(buf)));
 		}
 		n = Math.min(buf.readVarInt(), MAX_LINES);
 		List<Line> lines = new ArrayList<>(n);
 		for (int i = 0; i < n; i++) {
-			lines.add(new Line(buf.readInt(), buf.readComponent()));
+			lines.add(new Line(buf.readInt(), net.minecraft.network.chat.ComponentSerialization.TRUSTED_CONTEXT_FREE_STREAM_CODEC.decode(buf)));
 		}
 		return new RadarPayload(open, pos, cx, cz, scale, size, precip, flags, terrain, fronts, markers, lines);
 	}

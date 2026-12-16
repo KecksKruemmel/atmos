@@ -39,7 +39,7 @@ public final class CloudRenderer {
 		if (level == null || !active()) {
 			return;
 		}
-		float partial = mc.getFrameTime();
+		float partial = mc.getTimer().getGameTimeDeltaPartialTick(false);
 		double time = (level.getGameTime() + partial) / 20.0;
 		TornadoRenderer.light(level, partial);
 		double a = (((level.getDayTime() % 24000) / 24000.0 - 0.25 + 1) % 1) * Math.PI * 2;

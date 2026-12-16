@@ -40,7 +40,7 @@ public final class TornadoRenderer {
 	}
 
 	static RenderType type(String name, boolean repeat) {
-		return AtmosRenderTypes.storm(name, new ResourceLocation(Atmos.MOD_ID, "textures/environment/" + name + ".png"));
+		return AtmosRenderTypes.storm(name, ResourceLocation.fromNamespaceAndPath(Atmos.MOD_ID, "textures/environment/" + name + ".png"));
 	}
 
 	public static boolean anythingToDraw() {
@@ -79,7 +79,7 @@ public final class TornadoRenderer {
 		if (level == null) {
 			return;
 		}
-		float partial = mc.getFrameTime();
+		float partial = mc.getTimer().getGameTimeDeltaPartialTick(false);
 		double time = (level.getGameTime() + partial) / 20.0;
 		light(level, partial);
 		List<Shape> shapes = new ArrayList<>();
@@ -372,8 +372,8 @@ public final class TornadoRenderer {
 		if (reach < Double.POSITIVE_INFINITY) {
 			alpha = Math.min(255, alpha * 2);
 		}
-		buf.vertex(pose, x * k, y * k, z * k).uv(u, v).color(clamp((argb >> 16 & 0xFF) * ambient), clamp((argb >> 8 & 0xFF) * ambient),
-				clamp((argb & 0xFF) * ambient), (int) alpha).endVertex();
+		buf.addVertex(pose, x * k, y * k, z * k).setUv(u, v).setColor(clamp((argb >> 16 & 0xFF) * ambient), clamp((argb >> 8 & 0xFF) * ambient),
+				clamp((argb & 0xFF) * ambient), (int) alpha);
 	}
 
 	static double hash(long id, int i, int salt) {

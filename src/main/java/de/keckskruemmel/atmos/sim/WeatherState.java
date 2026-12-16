@@ -64,7 +64,7 @@ public final class WeatherState extends SavedData {
 	}
 
 	public static WeatherState get(ServerLevel level) {
-		return level.getDataStorage().computeIfAbsent(WeatherState::load, WeatherState::new, NAME);
+		return level.getDataStorage().computeIfAbsent(new SavedData.Factory<>(WeatherState::new, (tag, registries) -> WeatherState.load(tag)), NAME);
 	}
 
 	public long id() {
@@ -149,7 +149,7 @@ public final class WeatherState extends SavedData {
 	}
 
 	@Override
-	public CompoundTag save(CompoundTag out) {
+	public CompoundTag save(CompoundTag out, net.minecraft.core.HolderLookup.Provider registries) {
 		out.merge(saveTag());
 		return out;
 	}

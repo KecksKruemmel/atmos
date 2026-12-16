@@ -156,7 +156,7 @@ public final class NetherWeather {
 			}
 			case EMBERS -> {
 				if (!p.fireImmune() && rnd.nextDouble() < 0.2 * strength) {
-					p.setSecondsOnFire(2);
+					p.igniteForSeconds(2);
 				}
 			}
 			case CRIMSON_SPORES -> {

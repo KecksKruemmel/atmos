@@ -5,7 +5,6 @@
 </picture>
 </p>
 
-<h1 align="center">Atmos: Weather</h1>
 
 <p align="center">A Fabric mod that replaces Minecraft's on/off weather with weather that actually moves: fronts, local rain, thunderstorms, tornadoes, hail, blizzards, hurricanes, seasons and Nether storms.</p>
 

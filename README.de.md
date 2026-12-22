@@ -5,7 +5,6 @@
 </picture>
 </p>
 
-<h1 align="center">Atmos: Weather</h1>
 
 <p align="center">Eine Fabric-Mod, die das An/Aus-Wetter von Minecraft durch Wetter ersetzt, das sich wirklich bewegt: Fronten, örtlicher Regen, Gewitter, Tornados, Hagel, Blizzards, Hurrikans, Jahreszeiten und Nether-Stürme.</p>
 

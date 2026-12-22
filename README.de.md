@@ -1,5 +1,8 @@
 <p align="center">
-  <img src="src/main/resources/assets/atmos/icon.png" alt="" width="128">
+<picture>
+  <source media="(prefers-reduced-motion: reduce)" srcset="docs/brand/banner-still.webp">
+  <img src="docs/brand/banner.webp" width="100%" alt="Atmos: Weather">
+</picture>
 </p>
 
 <h1 align="center">Atmos: Weather</h1>
@@ -7,16 +10,17 @@
 <p align="center">Eine Fabric-Mod, die das An/Aus-Wetter von Minecraft durch Wetter ersetzt, das sich wirklich bewegt: Fronten, örtlicher Regen, Gewitter, Tornados, Hagel, Blizzards, Hurrikans, Jahreszeiten und Nether-Stürme.</p>
 
 <p align="center">
-  <a href="https://modrinth.com/mod/atmos-weather"><img alt="Modrinth" src="https://img.shields.io/badge/Download_auf-Modrinth-1bd96a?style=for-the-badge&logo=modrinth&logoColor=white"></a>
-  <a href="https://www.curseforge.com/minecraft/mc-mods/atmos-weather"><img alt="CurseForge" src="https://img.shields.io/badge/Download_auf-CurseForge-f16436?style=for-the-badge&logo=curseforge&logoColor=white"></a>
-  <a href="https://github.com/KecksKruemmel/atmos/releases/latest"><img alt="GitHub" src="https://img.shields.io/badge/Download_auf-GitHub-24292e?style=for-the-badge&logo=github&logoColor=white"></a>
+  <a href="https://modrinth.com/mod/atmos-weather"><img src="docs/brand/modrinth.webp" height="46" alt="Modrinth"></a>
+  <a href="https://www.curseforge.com/minecraft/mc-mods/atmos-weather"><img src="docs/brand/curseforge.webp" height="46" alt="CurseForge"></a>
+  <a href="https://github.com/KecksKruemmel/atmos/releases/latest"><img src="docs/brand/github.webp" height="46" alt="GitHub"></a>
+  <a href="https://discord.gg/bPB3p9ranD"><img src="docs/brand/discord.webp" height="46" alt="Discord"></a>
 </p>
 
 <p align="center">
-  <img alt="Minecraft" src="https://img.shields.io/badge/Minecraft-1.21.11-5b8731">
-  <img alt="Fabric" src="https://img.shields.io/badge/Loader-Fabric-dbd0b4">
-  <a href="LICENSE"><img alt="License" src="https://img.shields.io/badge/License-LGPL--3.0-blue"></a>
-  <a href="https://github.com/KecksKruemmel/atmos/releases"><img alt="Downloads" src="https://img.shields.io/github/downloads/KecksKruemmel/atmos/total?label=GitHub%20downloads"></a>
+  <img alt="Minecraft" src="https://img.shields.io/badge/Minecraft-1.21.11-2f9bff?style=flat-square&labelColor=0c0b10&logoColor=white">
+  <img alt="Fabric" src="https://img.shields.io/badge/Loader-Fabric-2f9bff?style=flat-square&labelColor=0c0b10&logoColor=white">
+  <a href="LICENSE"><img alt="License" src="https://img.shields.io/badge/License-LGPL--3.0-2f9bff?style=flat-square&labelColor=0c0b10&logoColor=white"></a>
+  <a href="https://github.com/KecksKruemmel/atmos/releases"><img alt="Downloads" src="https://img.shields.io/github/downloads/KecksKruemmel/atmos/total?label=GitHub%20downloads&style=flat-square&labelColor=0c0b10&logoColor=white&color=2f9bff"></a>
 </p>
 
 <p align="center"><a href="README.md">English version</a></p>

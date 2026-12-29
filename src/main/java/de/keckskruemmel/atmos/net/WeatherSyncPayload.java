@@ -9,6 +9,9 @@ import net.minecraft.network.FriendlyByteBuf;
 public record WeatherSyncPayload(float precip, float thunder, float windX, float windZ, float hail, float fog,
 		List<TornadoInfo> tornados, float year) {
 
+	/** Sent as precipitation when Atmos leaves the overworld weather to Minecraft. */
+	public static final float OFF = -1;
+
 	public record TornadoInfo(long id, double x, double z, float vx, float vz, float width, int ef) {
 	}
 

@@ -40,6 +40,7 @@ public final class WeatherManager {
 	}
 
 	public static void tick(MinecraftServer server) {
+		Config.tick(server);
 		ServerLevel level = server.overworld();
 		WeatherState st = WeatherState.get(level);
 		Season.serverThread = server.getRunningThread();
@@ -50,6 +51,10 @@ public final class WeatherManager {
 		}
 		long now = level.getGameTime();
 		RandomSource rnd = level.random;
+		if (!st.on(Setting.OVERWORLD_WEATHER)) {
+			vanilla(st, level, players, now, rnd);
+			return;
+		}
 		st.anchor(players);
 		if (!st.started || now % 100 == 0) {
 			seed(st, players, now, rnd);
@@ -79,6 +84,27 @@ public final class WeatherManager {
 		}
 		if (now % 100 == 0) {
 			st.setDirty();
+		}
+	}
+
+	/** Overworld weather is switched off: hand the sky back to Minecraft and tidy up what storms left behind. */
+	private static void vanilla(WeatherState st, ServerLevel level, List<ServerPlayer> players, long now, RandomSource rnd) {
+		if (st.started) {
+			st.started = false;
+			level.setWeatherParameters(0, 0, false, false);
+		}
+		clear(st);
+		st.quietUntil = 0;
+		st.current = null;
+		Snapshot empty = st.now(now);
+		StormSurge.tick(st, level, players, empty, rnd);
+		BlizzardEffects.tick(st, level, players, empty, rnd);
+		if (st.on(Setting.REPAIR) && now % 2 == 0) {
+			repair(st, level, now);
+		}
+		if (now % 10 == 0) {
+			WeatherSyncPayload off = new WeatherSyncPayload(WeatherSyncPayload.OFF, 0, 0, 0, 0, 0, List.of(), -1);
+			players.forEach(p -> de.keckskruemmel.atmos.net.AtmosNet.send(p, off));
 		}
 	}
 
@@ -508,6 +534,9 @@ public final class WeatherManager {
 			return vanilla;
 		}
 		WeatherState st = WeatherState.get(level);
+		if (!st.on(Setting.OVERWORLD_WEATHER)) {
+			return vanilla;
+		}
 		return st.started && st.now(level.getGameTime()).precip(pos.getX() + 0.5, pos.getZ() + 0.5) >= 0.06;
 	}
 

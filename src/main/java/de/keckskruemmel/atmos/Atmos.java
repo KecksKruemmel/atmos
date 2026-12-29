@@ -17,6 +17,7 @@ import de.keckskruemmel.atmos.net.RadarRequestPayload;
 import de.keckskruemmel.atmos.net.SettingsChangePayload;
 import de.keckskruemmel.atmos.net.SettingsPayload;
 import de.keckskruemmel.atmos.sim.NetherWeather;
+import de.keckskruemmel.atmos.sim.Config;
 import de.keckskruemmel.atmos.sim.Setting;
 import de.keckskruemmel.atmos.sim.WeatherManager;
 import de.keckskruemmel.atmos.sim.WeatherState;
@@ -82,6 +83,7 @@ public class Atmos {
 	}
 
 	public Atmos(IEventBus modBus, net.neoforged.fml.ModContainer container) {
+		Config.init(net.neoforged.fml.loading.FMLPaths.CONFIGDIR.get());
 		modBus.addListener(this::register);
 		modBus.addListener(this::creativeTabs);
 		NeoForge.EVENT_BUS.addListener(this::serverTick);
@@ -244,6 +246,7 @@ public class Atmos {
 
 	private void stopped(ServerStoppedEvent event) {
 		ShelterAlarm.clear();
+		Config.close();
 		NetherWeather.clear();
 	}
 

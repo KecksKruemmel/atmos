@@ -66,7 +66,7 @@ public class SettingsScreen extends Screen {
 			addRenderableWidget(button);
 		}
 		if (!settings.editable()) {
-			text(Component.translatable("atmos.settings.read_only"), top + (all.length + 1) / 2 * ROW + 6);
+			text(Component.translatable("atmos.settings.read_only"), 28);
 		}
 	}
 

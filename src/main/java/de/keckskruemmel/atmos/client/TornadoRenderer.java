@@ -10,9 +10,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
-import net.minecraft.core.BlockPos;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.phys.Vec3;
 import org.joml.Matrix4f;
 
@@ -49,10 +47,9 @@ public final class TornadoRenderer {
 
 	private static final class Shape {
 		double cx, cz, ground, height, width, base, top, exponent, sway, time, gap;
-		double vx, vz, light, sunX, sunWeight;
-		int ef, groundRgb;
+		double vx, vz, light, sunX, sunWeight, ef, rope, turn, texture;
+		int peak, groundRgb;
 		long id;
-		boolean rope;
 
 		double radius(double f) {
 			return base + (top - base) * Math.pow(f, exponent);
@@ -60,12 +57,12 @@ public final class TornadoRenderer {
 
 		double offsetX(double f) {
 			double s = Math.sin(Math.PI * f) * sway;
-			return s * Math.sin(time * 0.35 + f * 2.4) + (rope ? 0.45 * s * Math.sin(time * 0.8 + f * 7.5) : 0);
+			return s * Math.sin(time * 0.35 + f * 2.4) + rope * 0.45 * s * Math.sin(time * 0.8 + f * 7.5);
 		}
 
 		double offsetZ(double f) {
 			double s = Math.sin(Math.PI * f) * sway;
-			return s * Math.cos(time * 0.27 + f * 1.9) + (rope ? 0.45 * s * Math.cos(time * 0.7 + f * 6.8) : 0);
+			return s * Math.cos(time * 0.27 + f * 1.9) + rope * 0.45 * s * Math.cos(time * 0.7 + f * 6.8);
 		}
 
 		double cloudBase() {
@@ -80,27 +77,33 @@ public final class TornadoRenderer {
 			return;
 		}
 		float partial = mc.getTimer().getGameTimeDeltaPartialTick(false);
-		double time = (level.getGameTime() + partial) / 20.0;
+		double time = ClientWeather.seconds(partial);
 		light(level, partial);
 		List<Shape> shapes = new ArrayList<>();
 		for (WeatherSyncPayload.TornadoInfo t : ClientWeather.tornados) {
-			double x = ClientWeather.x(t, partial), z = ClientWeather.z(t, partial);
+			TornadoTrack track = TornadoTrack.of(t.id());
+			if (track == null) {
+				continue;
+			}
+			double x = track.track.x(partial), z = track.track.z(partial);
 			double dx = x - camera.x, dz = z - camera.z;
 			if (dx * dx + dz * dz > MAX_DISTANCE * MAX_DISTANCE) {
 				continue;
 			}
-			shapes.add(shape(level, t, x, z, time, camera));
+			shapes.add(shape(level, t, track, x, z, time, partial, camera));
 		}
 		pass(consumers, BASE, buf -> shapes.forEach(s -> stormBase(pose, buf, camera, s)));
 		pass(consumers, RAIN, buf -> shapes.forEach(s -> rainCurtains(pose, buf, camera, s)));
 		pass(consumers, FUNNEL, buf -> shapes.forEach(s -> {
 			shell(pose, buf, camera, s, CORE);
 			shell(pose, buf, camera, s, SHEATH);
-			if (s.ef >= 4 && !s.rope) {
-				subVortices(pose, buf, camera, s);
+			double vortices = Math.min(1, s.ef - 3) * (1 - s.rope);
+			if (vortices > 0.01) {
+				subVortices(pose, buf, camera, s, vortices);
 			}
 		}));
 		pass(consumers, PUFF, buf -> shapes.forEach(s -> {
+			funnelPuffs(pose, buf, camera, s);
 			wallCloud(pose, buf, camera, s);
 			debrisCloud(pose, buf, camera, s);
 		}));
@@ -121,46 +124,30 @@ public final class TornadoRenderer {
 		}
 	}
 
-	private static Shape shape(ClientLevel level, WeatherSyncPayload.TornadoInfo t, double x, double z, double time, Vec3 cam) {
+	private static Shape shape(ClientLevel level, WeatherSyncPayload.TornadoInfo t, TornadoTrack track, double x, double z, double time, float partial, Vec3 cam) {
 		Shape s = new Shape();
-		int ground = level.getHeight(Heightmap.Types.MOTION_BLOCKING, (int) Math.floor(x), (int) Math.floor(z));
-		if (ground <= level.getMinBuildHeight()) {
-			ground = (int) cam.y - 2;
-		}
+		Track v = track.track;
 		s.cx = x;
 		s.cz = z;
-		s.ground = ground;
-		s.height = Math.max(ground + 70, 192) - ground;
-		s.width = Math.max(2, t.width());
-		s.ef = t.ef();
+		s.ground = v.get(TornadoTrack.GROUND, partial);
+		s.height = Math.max(s.ground + 70, 192) - s.ground;
+		s.width = v.get(TornadoTrack.WIDTH, partial);
+		s.base = v.get(TornadoTrack.BASE, partial);
+		s.top = v.get(TornadoTrack.TOP, partial);
+		s.exponent = v.get(TornadoTrack.EXPONENT, partial);
+		s.sway = v.get(TornadoTrack.SWAY, partial);
+		s.rope = v.get(TornadoTrack.ROPE, partial);
+		s.gap = v.get(TornadoTrack.GAP, partial);
+		s.ef = v.get(TornadoTrack.EF, partial);
+		s.groundRgb = clamp(v.get(TornadoTrack.RED, partial)) << 16 | clamp(v.get(TornadoTrack.GREEN, partial)) << 8 | clamp(v.get(TornadoTrack.BLUE, partial));
+		s.peak = track.peak;
+		s.turn = track.turn(partial);
+		s.texture = Tornado.WIDTH[Math.max(0, Math.min(5, track.peak))] * (track.peak >= 4 ? 1.18 : 0.65);
 		s.id = t.id();
 		s.time = time;
 		s.vx = t.vx();
 		s.vz = t.vz();
-		double strength = t.width() / Tornado.WIDTH[Math.max(0, Math.min(5, t.ef()))];
-		s.rope = t.ef() <= 1 || strength < 0.6;
-		if (t.ef() >= 4 && !s.rope) {
-			s.base = s.width * 0.9;
-			s.top = s.width * 1.6;
-			s.exponent = 1.3;
-			s.sway = s.width * 0.2;
-		} else if (s.rope) {
-			s.base = s.width * 0.45;
-			s.top = s.width * 1.6;
-			s.exponent = 3.0;
-			s.sway = s.width / Math.max(0.5, strength);
-		} else {
-			s.base = s.width * 0.35;
-			s.top = s.width * 1.8;
-			s.exponent = 2.2;
-			s.sway = s.width * 0.6;
-		}
-		int variant = (int) Math.floorMod((s.id * 2654435761L) >>> 16, 3L);
-		s.gap = (s.ef <= 2 ? 1 : 0.3) * new double[]{0, 0.12, 0.3}[variant] + (strength < 0.6 ? 0.15 : 0);
 		lighting(level, s, cam);
-		BlockPos below = BlockPos.containing(x, ground - 1, z);
-		int col = level.getBlockState(below).getMapColor(level, below).col;
-		s.groundRgb = mix(col, 0x8A6448, 0.75);
 		return s;
 	}
 
@@ -179,43 +166,44 @@ public final class TornadoRenderer {
 		float[] px = new float[n], py = new float[n], pz = new float[n], pu = new float[n], pv = new float[n];
 		int[] color = new int[n];
 		double viewAngle = Math.atan2(cam.z - s.cz, cam.x - s.cx);
-		double spin = (1.5 + s.ef * 0.45) * shell.spin;
-		double uRepeat = Math.max(2, Math.round(s.radius(0.5) * shell.scale / 6));
+		double turn = s.turn * shell.spin, scroll = frac(s.time * 0.18);
+		double uRepeat = Math.max(2, Math.round(s.texture * shell.scale / 6));
 		for (int k = 0; k <= RINGS; k++) {
 			double f = (double) k / RINGS;
 			double cx = s.cx + s.offsetX(f), cz = s.cz + s.offsetZ(f), y = s.ground + f * s.height;
 			double r0 = s.radius(f) * shell.scale;
 			for (int j = 0; j <= SEGMENTS; j++) {
 				double a = 2 * Math.PI * j / SEGMENTS;
-				double swirl = a / (2 * Math.PI) * 4 - s.time * spin * 0.25 + f * 3;
+				double swirl = a / (2 * Math.PI) * 4 - turn * 0.25 + f * 3;
 				double lump = Noise.value(swirl, f * 7 + s.time * 0.2, shell.seed) - 0.5;
 				double r = r0 * (1 + shell.lumps * 2 * lump);
 				int i = k * cols + j;
 				px[i] = (float) (cx + Math.cos(a) * r - cam.x);
 				py[i] = (float) (y + lump * shell.lumps * 6 - cam.y);
 				pz[i] = (float) (cz + Math.sin(a) * r - cam.z);
-				pu[i] = (float) ((double) j / SEGMENTS * uRepeat - s.time * spin * 0.02 * uRepeat);
-				pv[i] = (float) (f * s.height / 48 - s.time * 0.18);
-				color[i] = shade(s, shell, f, a, viewAngle);
+				pu[i] = (float) ((double) j / SEGMENTS * uRepeat - frac(turn * 0.02 * uRepeat));
+				pv[i] = (float) (f * s.height / 48 - scroll);
+				color[i] = shade(s, shell, f, a, viewAngle, lump);
 			}
 		}
 		grid(pose, buf, px, py, pz, pu, pv, color, RINGS, cols);
 	}
 
-	private static int shade(Shape s, Shell shell, double f, double a, double viewAngle) {
+	private static int shade(Shape s, Shell shell, double f, double a, double viewAngle, double lump) {
 		double facing = Math.cos(a - viewAngle);
 		double sun = Math.cos(a) * s.sunX;
-		double light = s.light * (0.82 + 0.22 * sun * s.sunWeight) * (0.8 + 0.2 * f);
+		double light = s.light * (0.82 + 0.22 * sun * s.sunWeight) * (0.8 + 0.2 * f) * (1 + 0.55 * lump);
 		double dirt = Math.max(0, 1 - f / 0.22);
 		int rgb = scale(mix(0xA8AAB0, s.groundRgb, dirt * 0.8), light);
-		double rim = shell == CORE ? 1 : 0.6 + 0.4 * (1 - Math.abs(facing));
+		// fade towards the outline, otherwise the funnel looks like a glass tube
+		double rim = smooth(Math.abs(facing) / (shell == CORE ? 0.5 : 0.95));
 		double edge = Math.min(1, (1 - f) / 0.08 + 0.3);
 		double cond = s.gap <= 0 ? 1 : 0.1 + 0.9 * smooth((f - s.gap * 0.6) / (s.gap * 0.4));
 		return argb(shell.alpha * rim * edge * cond, rgb);
 	}
 
-	private static void subVortices(Matrix4f pose, VertexConsumer buf, Vec3 cam, Shape s) {
-		int n = s.ef >= 5 ? 4 : 3;
+	private static void subVortices(Matrix4f pose, VertexConsumer buf, Vec3 cam, Shape s, double strength) {
+		int n = s.peak >= 5 ? 4 : 3;
 		for (int v = 0; v < n; v++) {
 			Shape sub = new Shape();
 			double phase = s.time * 1.1 + v * 2 * Math.PI / n;
@@ -231,29 +219,55 @@ public final class TornadoRenderer {
 			sub.sway = sub.width;
 			sub.ef = s.ef;
 			sub.time = s.time + v;
-			sub.rope = true;
+			sub.rope = 1;
+			sub.turn = s.turn + v;
+			sub.texture = sub.width * 0.64;
 			sub.light = s.light * 0.9;
 			sub.sunX = s.sunX;
 			sub.sunWeight = s.sunWeight;
 			sub.groundRgb = s.groundRgb;
-			shell(pose, buf, cam, sub, new Shell(1, 0.7, 2.2, 0.2, 51 + v));
+			shell(pose, buf, cam, sub, new Shell(1, 0.7 * strength, 2.2, 0.2, 51 + v));
+		}
+	}
+
+	/** Shreds of cloud that climb and circle around the funnel and hide its smooth outline. */
+	private static void funnelPuffs(Matrix4f pose, VertexConsumer buf, Vec3 cam, Shape s) {
+		double viewAngle = Math.atan2(cam.z - s.cz, cam.x - s.cx);
+		double big = Math.max(0, Math.min(1, s.ef - 3)) * (1 - s.rope), count = 220;
+		for (int i = 0; i < count; i++) {
+			double r1 = hash(s.id, i, 31), r2 = hash(s.id, i, 32), r3 = hash(s.id, i, 33), r4 = hash(s.id, i, 34);
+			double f = frac(r1 + s.time * (0.012 + 0.014 * r2));
+			double a = r3 * Math.PI * 2 + s.turn * (0.55 + 0.35 * r4);
+			double front = smooth((Math.cos(a - viewAngle) + 0.35) / 0.6);
+			double cond = s.gap <= 0 ? 1 : smooth((f - s.gap * 0.6) / (s.gap * 0.4));
+			double alpha = (0.3 + 0.3 * big) * front * cond * Math.min(1, Math.min(f * 12, (1 - f) * 8)) * Math.min(1, count - i);
+			if (alpha < 0.01) {
+				continue;
+			}
+			double radius = s.radius(f), ring = radius * (0.5 + 0.32 * big + 0.2 * r2), size = radius * (0.62 - 0.32 * big + 0.28 * r4) + 0.6;
+			double light = s.light * (0.8 + 0.24 * Math.cos(a) * s.sunX * s.sunWeight) * (0.84 + 0.3 * r2) * (0.82 + 0.18 * f);
+			int rgb = scale(mix(0xA8AAB0, s.groundRgb, Math.max(0, 1 - f / 0.25) * 0.75), light);
+			billboard(pose, buf, cam, s.cx + s.offsetX(f) + Math.cos(a) * ring, s.ground + f * s.height, s.cz + s.offsetZ(f) + Math.sin(a) * ring,
+					size, r1 * 6.28 + s.turn * 0.1, argb(alpha, rgb));
 		}
 	}
 
 	private static void debrisCloud(Matrix4f pose, VertexConsumer buf, Vec3 cam, Shape s) {
-		int n = 28 + s.ef * 18;
+		double count = 28 + s.ef * 18;
 		double h = 8 + s.ef * 5;
 		double omega = 6 + s.ef * 4;
 		int dark = mix(s.groundRgb, 0x3A3836, 0.45);
-		for (int i = 0; i < n; i++) {
+		for (int i = 0; i < count; i++) {
 			double r1 = hash(s.id, i, 1), r2 = hash(s.id, i, 2), r3 = hash(s.id, i, 3), r4 = hash(s.id, i, 4), r5 = hash(s.id, i, 5);
-			double p = frac(s.time / (5 + r1 * 6) + r2);
-			double radius = (s.base * 0.7 + s.width * 0.45) * (0.45 + r4) * (0.8 + 0.9 * p);
-			double angle = r5 * Math.PI * 2 + s.time * omega / Math.max(4, radius) * (1.3 - 0.6 * p);
+			double life = 5 + r1 * 6, cycle = s.time / life + r2, p = frac(cycle);
+			double start = (s.base * 0.7 + s.width * 0.45) * (0.45 + r4), radius = start * (0.8 + 0.9 * p);
+			// distance turned since this puff appeared: fast close to the funnel, slower further out
+			double turned = 2.037 * Math.log(1 + 1.125 * p) - 0.667 * p;
+			double angle = r5 * Math.PI * 2 + Math.floor(cycle) * 2.4 + life * omega / Math.max(4, start) * turned;
 			double x = s.cx + Math.cos(angle) * radius, z = s.cz + Math.sin(angle) * radius;
 			double y = s.ground + p * h * (0.5 + r3) + 1;
 			double size = (2.5 + s.width * 0.2) * (0.6 + 1.4 * p) * (0.7 + 0.6 * r3);
-			double alpha = 0.8 * Math.pow(Math.sin(Math.PI * p), 0.6) * (0.55 + 0.45 * r1);
+			double alpha = 0.8 * Math.pow(Math.sin(Math.PI * p), 0.6) * (0.55 + 0.45 * r1) * Math.min(1, count - i);
 			billboard(pose, buf, cam, x, y, z, size, r2 * 6.28 + s.time * 0.3, argb(alpha, scale(dark, s.light * (0.85 + 0.3 * r4))));
 		}
 	}
@@ -297,7 +311,7 @@ public final class TornadoRenderer {
 				px[i] = (float) (x - cam.x);
 				py[i] = (float) (cy + 6 * f - 3 * (1 - f) - cam.y);
 				pz[i] = (float) (z - cam.z);
-				pu[i] = (float) ((x + s.time * 2) / 96);
+				pu[i] = (float) (x / 96 + frac(s.time / 48));
 				pv[i] = (float) (z / 96);
 				color[i] = argb(0.92 * Math.min(1, (1 - f) * 2.2), scale(0x56585E, s.light * 0.9));
 			}
@@ -324,7 +338,7 @@ public final class TornadoRenderer {
 					py[i] = (float) (y - cam.y);
 					pz[i] = (float) (s.cz + Math.sin(a) * radius * wobble - cam.z);
 					pu[i] = (float) (t * radius * 3.4 / 24);
-					pv[i] = (float) (y / 40 + s.time * 1.4);
+					pv[i] = (float) (y / 40 + frac(s.time * 1.4));
 					double fade = Math.pow(Math.sin(Math.PI * t), 1.5) * (k == rows ? 0.3 : k == 0 ? 0.6 : 1) * (layer == 0 ? 0.42 : 0.3);
 					color[i] = argb(fade, scale(0x9A9FA8, s.light * 0.85));
 				}

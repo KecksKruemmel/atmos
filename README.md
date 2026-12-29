@@ -73,6 +73,10 @@ Press **K** in a world (or use Mod Menu). Only operators and the world owner can
 
 ![Settings](docs/images/settings.png)
 
+The same settings are in a file. Each world has its own `serverconfig/atmos.toml` in the world folder; after editing it, restart the server or run `/atmos reload`. `config/atmos.toml` holds the values new worlds start with, which is handy for modpacks.
+
+Only want the Nether weather? Set `overworld_weather = false` and the overworld goes back to normal Minecraft weather.
+
 ## Commands
 
 `/atmos status` works for everyone. The rest needs operator rights.
@@ -93,8 +97,9 @@ Press **K** in a world (or use Mod Menu). Only operators and the world owner can
 | `/atmos destruction <true\|false>` | Tornado damage on or off |
 | `/atmos repair <true\|false>` | Repair after storms on or off |
 | `/atmos set <setting> <level>` | Sets a menu value directly, e.g. `/atmos set hail 1` |
+| `/atmos reload` | Reads `serverconfig/atmos.toml` again |
 
-Keys for `set`: `tornados`, `destruction`, `repair`, `hail`, `fog`, `blizzard`, `hurricanes`, `storm_surge`, `villager_flight`, `seasons`, `season_length`, `nether_weather`.
+Keys for `set`: `tornados`, `destruction`, `repair`, `hail`, `fog`, `blizzard`, `hurricanes`, `storm_surge`, `villager_flight`, `seasons`, `season_length`, `nether_weather`, `overworld_weather`.
 
 ## Installing
 

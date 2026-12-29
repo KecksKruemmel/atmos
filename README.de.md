@@ -73,6 +73,10 @@ Außerdem gibt es ein Wetterradio, Dosenessen, Notrationen, Verbandskästen und 
 
 ![Einstellungen](docs/images/settings.png)
 
+Dieselben Einstellungen stehen auch in einer Datei. Jede Welt hat ihre eigene `serverconfig/atmos.toml` im Weltordner. Nach dem Bearbeiten den Server neu starten oder `/atmos reload` eingeben. In `config/atmos.toml` stehen die Startwerte für neue Welten, praktisch für Modpacks.
+
+Du willst nur das Nether Wetter? Setz `overworld_weather = false`, dann hat die Oberwelt wieder das normale Minecraft Wetter.
+
 ## Befehle
 
 `/atmos status` darf jeder. Alles andere braucht Operator-Rechte.
@@ -93,8 +97,9 @@ Außerdem gibt es ein Wetterradio, Dosenessen, Notrationen, Verbandskästen und 
 | `/atmos destruction <true\|false>` | Tornadoschäden an oder aus |
 | `/atmos repair <true\|false>` | Reparatur nach Stürmen an oder aus |
 | `/atmos set <einstellung> <stufe>` | Setzt einen Menüwert direkt, z. B. `/atmos set hail 1` |
+| `/atmos reload` | Liest `serverconfig/atmos.toml` neu ein |
 
-Namen für `set`: `tornados`, `destruction`, `repair`, `hail`, `fog`, `blizzard`, `hurricanes`, `storm_surge`, `villager_flight`, `seasons`, `season_length`, `nether_weather`.
+Namen für `set`: `tornados`, `destruction`, `repair`, `hail`, `fog`, `blizzard`, `hurricanes`, `storm_surge`, `villager_flight`, `seasons`, `season_length`, `nether_weather`, `overworld_weather`.
 
 ## Installation
 

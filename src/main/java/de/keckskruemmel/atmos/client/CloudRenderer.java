@@ -40,7 +40,7 @@ public final class CloudRenderer {
 			return;
 		}
 		float partial = mc.getFrameTime();
-		double time = (level.getGameTime() + partial) / 20.0;
+		double time = ClientWeather.seconds(partial);
 		TornadoRenderer.light(level, partial);
 		double a = (((level.getDayTime() % 24000) / 24000.0 - 0.25 + 1) % 1) * Math.PI * 2;
 		sunX = -Math.sin(a);
@@ -154,23 +154,26 @@ public final class CloudRenderer {
 	}
 
 	private static void storms(Matrix4f pose, VertexConsumer buf, Vec3 cam, double time, float partial) {
-		double ticks = ClientWeather.sinceClouds + partial;
-		double wind = Math.atan2(ClientWeather.windZ, ClientWeather.windX);
+		double wind = ClientWeather.windAngle(partial);
 		for (CloudPayload.Storm s : ClientWeather.clouds.storms()) {
-			double x = s.x() + s.vx() * ticks, z = s.z() + s.vz() * ticks, dist = Math.hypot(x - cam.x, z - cam.z) * 0.7;
-			double in = Math.min(1, s.intensity());
-			double r = s.radius() * 0.5 + 25, top = STORM_BASE + 70 + 150 * in;
+			Track track = ClientWeather.cell(s.id());
+			if (track == null) {
+				continue;
+			}
+			double x = track.x(partial), z = track.z(partial), dist = Math.hypot(x - cam.x, z - cam.z) * 0.7;
+			double in = Math.min(1, track.get(1, partial));
+			double r = track.get(0, partial) * 0.5 + 25, top = STORM_BASE + 70 + 150 * in;
 			double baseY = STORM_BASE - (s.supercell() ? 10 : 0);
 			flat(pose, buf, cam, x, baseY, z, r * 1.5, argb(0.95 * in + 0.05, tint(0x474A51, 0, dist)));
-			int n = 50 + (int) (in * 80);
-			for (int k = 0; k < n; k++) {
-				double hf = (k + 0.5) / n;
+			double count = 50 + in * 80;
+			for (int k = 0; k < count; k++) {
+				double hf = TornadoRenderer.frac((k + 0.5) * 0.618034);
 				double a = hash(s.id(), k, 1) * Math.PI * 2 + (s.supercell() ? time * 0.04 * (1 - hf) : 0);
 				double rr = r * (0.6 + 0.3 * Math.sin(hf * Math.PI)) * Math.sqrt(hash(s.id(), k, 2));
 				double y = baseY + 6 + hf * (top - baseY) + 2 * Math.sin(time * 0.15 + k);
 				double size = r * (0.5 + 0.25 * hash(s.id(), k, 3));
 				int rgb = mix(0x5E6269, 0xFAFBFC, Math.pow(hf, 0.5));
-				billboard(pose, buf, cam, x + Math.cos(a) * rr, y, z + Math.sin(a) * rr, size, 0, argb(0.92, tint(rgb, Math.cos(a) * sunX, dist)));
+				billboard(pose, buf, cam, x + Math.cos(a) * rr, y, z + Math.sin(a) * rr, size, 0, argb(0.92 * Math.min(1, count - k), tint(rgb, Math.cos(a) * sunX, dist)));
 			}
 			double ax = x + Math.cos(wind) * r * 1.6, az = z + Math.sin(wind) * r * 1.6;
 			for (int k = 0; k < 26; k++) {

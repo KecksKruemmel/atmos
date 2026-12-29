@@ -14,7 +14,8 @@ public enum Setting {
 	VILLAGER_FLIGHT(1, 1),
 	SEASONS(1, 1),
 	SEASON_LENGTH(1, 3),
-	NETHER_WEATHER(2, 2);
+	NETHER_WEATHER(2, 2),
+	OVERWORLD_WEATHER(1, 1);
 
 	public final int def, max;
 

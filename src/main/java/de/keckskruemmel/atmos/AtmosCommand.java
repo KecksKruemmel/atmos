@@ -10,6 +10,7 @@ import de.keckskruemmel.atmos.sim.Hurricane;
 import de.keckskruemmel.atmos.sim.PressureSystem;
 import de.keckskruemmel.atmos.sim.NetherWeather;
 import de.keckskruemmel.atmos.sim.Season;
+import de.keckskruemmel.atmos.sim.Config;
 import de.keckskruemmel.atmos.sim.Setting;
 import de.keckskruemmel.atmos.sim.Snapshot;
 import de.keckskruemmel.atmos.sim.StormCell;
@@ -30,15 +31,15 @@ final class AtmosCommand {
 	static void register(CommandDispatcher<CommandSourceStack> d) {
 		d.register(Commands.literal("atmos")
 				.then(Commands.literal("status").executes(AtmosCommand::status))
-				.then(op("tornado")
+				.then(sky("tornado")
 						.executes(c -> tornado(c, -1))
 						.then(Commands.argument("ef", IntegerArgumentType.integer(0, 5)).executes(c -> tornado(c, IntegerArgumentType.getInteger(c, "ef")))))
-				.then(op("storm").executes(c -> storm(c, false)))
-				.then(op("supercell").executes(c -> storm(c, true)))
-				.then(op("front").executes(AtmosCommand::front))
-				.then(op("high").executes(AtmosCommand::high))
-				.then(op("blizzard").executes(AtmosCommand::blizzard))
-				.then(op("hurricane")
+				.then(sky("storm").executes(c -> storm(c, false)))
+				.then(sky("supercell").executes(c -> storm(c, true)))
+				.then(sky("front").executes(AtmosCommand::front))
+				.then(sky("high").executes(AtmosCommand::high))
+				.then(sky("blizzard").executes(AtmosCommand::blizzard))
+				.then(sky("hurricane")
 						.executes(c -> hurricane(c, -1))
 						.then(Commands.argument("category", IntegerArgumentType.integer(0, 5)).executes(c -> hurricane(c, IntegerArgumentType.getInteger(c, "category")))))
 				.then(op("clear").executes(AtmosCommand::clear))
@@ -46,7 +47,12 @@ final class AtmosCommand {
 				.then(nether())
 				.then(op("destruction").then(Commands.argument("on", BoolArgumentType.bool()).executes(c -> setting(c, true))))
 				.then(op("repair").then(Commands.argument("on", BoolArgumentType.bool()).executes(c -> setting(c, false))))
-				.then(set()));
+				.then(set())
+				.then(op("reload").executes(c -> {
+					Config.open(c.getSource().getServer());
+					c.getSource().sendSuccess(() -> Component.translatable("atmos.command.reload"), true);
+					return 1;
+				})));
 	}
 
 	private static LiteralArgumentBuilder<CommandSourceStack> season() {
@@ -116,6 +122,12 @@ final class AtmosCommand {
 
 	private static LiteralArgumentBuilder<CommandSourceStack> op(String name) {
 		return Commands.literal(name).requires(s -> s.hasPermission(2));
+	}
+
+	/** A command that needs the overworld weather to be switched on. */
+	private static LiteralArgumentBuilder<CommandSourceStack> sky(String name) {
+		LiteralArgumentBuilder<CommandSourceStack> command = op(name);
+		return command.requires(command.getRequirement().and(s -> WeatherState.get(s.getServer().overworld()).on(Setting.OVERWORLD_WEATHER)));
 	}
 
 	private static Component onOff(boolean on) {

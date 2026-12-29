@@ -21,7 +21,7 @@ public final class Season {
 	}
 
 	public static float year(WeatherState st, long dayTime) {
-		if (!st.on(Setting.SEASONS)) {
+		if (!st.on(Setting.SEASONS) || !st.on(Setting.OVERWORLD_WEATHER)) {
 			return -1;
 		}
 		double days = DAYS[st.get(Setting.SEASON_LENGTH)];

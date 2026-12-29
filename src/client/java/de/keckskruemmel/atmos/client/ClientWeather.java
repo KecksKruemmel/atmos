@@ -1,6 +1,8 @@
 package de.keckskruemmel.atmos.client;
 
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 import de.keckskruemmel.atmos.net.CloudPayload;
 import de.keckskruemmel.atmos.net.WeatherSyncPayload;
@@ -12,6 +14,9 @@ public final class ClientWeather {
 	public static float fog;
 	public static List<WeatherSyncPayload.TornadoInfo> tornados = List.of();
 	public static int sinceSync;
+	private static int clock;
+	private static float targetWindX, targetWindZ, prevWindX, prevWindZ;
+	private static final Map<Long, Track> CELLS = new HashMap<>();
 	private static float targetRain, rain, prevRain, targetThunder, thunder, prevThunder;
 	public static CloudPayload clouds, oldClouds;
 	public static int sinceClouds;
@@ -26,12 +31,22 @@ public final class ClientWeather {
 		if (!overworld()) {
 			return;
 		}
+		if (p.precip() < 0) {
+			if (active) {
+				reset();
+			}
+			return;
+		}
+		if (!active) {
+			windX = prevWindX = p.windX();
+			windZ = prevWindZ = p.windZ();
+		}
 		active = true;
 		de.keckskruemmel.atmos.sim.Season.clientYear = p.year();
 		targetRain = p.precip() < 0.04f ? 0 : Math.min(1, p.precip() * 2.2f);
 		targetThunder = p.thunder();
-		windX = p.windX();
-		windZ = p.windZ();
+		targetWindX = p.windX();
+		targetWindZ = p.windZ();
 		hail = p.hail();
 		fog = p.fog();
 		AtmosFog.set(AtmosFog.WEATHER, AtmosFog.visibility(fog));
@@ -57,6 +72,18 @@ public final class ClientWeather {
 		}
 		sinceSync++;
 		sinceClouds++;
+		clock++;
+		prevWindX = windX;
+		prevWindZ = windZ;
+		if (active) {
+			windX += (targetWindX - windX) * 0.05f;
+			windZ += (targetWindZ - windZ) * 0.05f;
+		}
+		var mc = net.minecraft.client.Minecraft.getInstance();
+		TornadoTrack.tick(mc.level, tornados, sinceSync, mc.player.getY() - 2);
+		if (clouds != null) {
+			tickCells();
+		}
 		driftX += windX * KMH_TO_BLOCKS_PER_TICK;
 		driftZ += windZ * KMH_TO_BLOCKS_PER_TICK;
 		prevRain = rain;
@@ -66,8 +93,38 @@ public final class ClientWeather {
 		AtmosFog.tick();
 	}
 
+	private static void tickCells() {
+		CELLS.keySet().removeIf(id -> clouds.storms().stream().noneMatch(s -> s.id() == id));
+		for (CloudPayload.Storm s : clouds.storms()) {
+			double x = s.x() + s.vx() * sinceClouds, z = s.z() + s.vz() * sinceClouds;
+			Track t = CELLS.get(s.id());
+			if (t == null) {
+				CELLS.put(s.id(), new Track(x, z, s.radius(), s.intensity()));
+			} else {
+				t.move(x, z, s.vx(), s.vz());
+				t.ease(0.04, s.radius(), s.intensity());
+			}
+		}
+	}
+
+	static Track cell(long id) {
+		return CELLS.get(id);
+	}
+
+	/** Seconds of storm animation. Unlike the world time it is never corrected by the server. */
+	static double seconds(float partial) {
+		return (clock + partial) / 20.0;
+	}
+
+	static double windAngle(float partial) {
+		return Math.atan2(prevWindZ + (windZ - prevWindZ) * partial, prevWindX + (windX - prevWindX) * partial);
+	}
+
 	static void reset() {
 		active = false;
+		TornadoTrack.clear();
+		CELLS.clear();
+		clock = 0;
 		de.keckskruemmel.atmos.sim.Season.clientYear = -1;
 		hail = fog = 0;
 		AtmosFog.reset();
@@ -81,11 +138,18 @@ public final class ClientWeather {
 	}
 
 	public static double x(WeatherSyncPayload.TornadoInfo t, float partial) {
-		return t.x() + t.vx() * Math.min(40, sinceSync + partial);
+		TornadoTrack o = TornadoTrack.of(t.id());
+		return o == null ? t.x() : o.track.x(partial);
 	}
 
 	public static double z(WeatherSyncPayload.TornadoInfo t, float partial) {
-		return t.z() + t.vz() * Math.min(40, sinceSync + partial);
+		TornadoTrack o = TornadoTrack.of(t.id());
+		return o == null ? t.z() : o.track.z(partial);
+	}
+
+	public static double ground(WeatherSyncPayload.TornadoInfo t, float partial) {
+		TornadoTrack o = TornadoTrack.of(t.id());
+		return o == null ? 0 : o.track.get(TornadoTrack.GROUND, partial);
 	}
 
 	public static double cover(int layer, double x, double z) {

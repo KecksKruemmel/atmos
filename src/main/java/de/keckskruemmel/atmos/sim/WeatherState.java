@@ -47,9 +47,7 @@ public final class WeatherState extends SavedData {
 	public double seasonShift;
 
 	public WeatherState() {
-		for (Setting s : Setting.values()) {
-			settings[s.ordinal()] = s.def;
-		}
+		System.arraycopy(Config.defaults(), 0, settings, 0, settings.length);
 	}
 
 	public int get(Setting s) {
@@ -63,6 +61,7 @@ public final class WeatherState extends SavedData {
 	public void set(Setting s, int value) {
 		settings[s.ordinal()] = s.clamp(value);
 		setDirty();
+		Config.save(this);
 	}
 
 	public static WeatherState get(ServerLevel level) {

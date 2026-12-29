@@ -19,6 +19,7 @@ import de.keckskruemmel.atmos.net.SettingsChangePayload;
 import de.keckskruemmel.atmos.net.SettingsPayload;
 import de.keckskruemmel.atmos.net.StormPayload;
 import de.keckskruemmel.atmos.net.WeatherSyncPayload;
+import de.keckskruemmel.atmos.sim.Config;
 import de.keckskruemmel.atmos.sim.Setting;
 import de.keckskruemmel.atmos.sim.WeatherManager;
 import de.keckskruemmel.atmos.sim.WeatherState;
@@ -186,6 +187,7 @@ public class Atmos implements ModInitializer {
 
 	@Override
 	public void onInitialize() {
+		Config.init(net.fabricmc.loader.api.FabricLoader.getInstance().getConfigDir());
 		PayloadTypeRegistry.playS2C().register(WeatherSyncPayload.TYPE, WeatherSyncPayload.CODEC);
 		PayloadTypeRegistry.playS2C().register(RadarPayload.TYPE, RadarPayload.CODEC);
 		PayloadTypeRegistry.playS2C().register(CloudPayload.TYPE, CloudPayload.CODEC);
@@ -232,6 +234,7 @@ public class Atmos implements ModInitializer {
 		ServerTickEvents.END_WORLD_TICK.register(ShelterAlarm::tick);
 		ServerLifecycleEvents.SERVER_STOPPED.register(server -> {
 			ShelterAlarm.clear();
+			Config.close();
 			de.keckskruemmel.atmos.sim.NetherWeather.clear();
 		});
 		CommandRegistrationCallback.EVENT.register((dispatcher, registries, env) -> AtmosCommand.register(dispatcher));

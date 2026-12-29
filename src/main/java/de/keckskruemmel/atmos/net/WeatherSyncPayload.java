@@ -14,6 +14,9 @@ public record WeatherSyncPayload(float precip, float thunder, float windX, float
 	public static final Type<WeatherSyncPayload> TYPE = new Type<>(Atmos.id("sync"));
 	public static final StreamCodec<RegistryFriendlyByteBuf, WeatherSyncPayload> CODEC = CustomPacketPayload.codec(WeatherSyncPayload::write, WeatherSyncPayload::read);
 
+	/** Sent as precipitation when Atmos leaves the overworld weather to Minecraft. */
+	public static final float OFF = -1;
+
 	public record TornadoInfo(long id, double x, double z, float vx, float vz, float width, int ef) {
 	}
 

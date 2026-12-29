@@ -57,6 +57,7 @@ import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
+import net.minecraft.client.Minecraft;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.NbtOps;
 import net.minecraft.world.entity.animal.golem.IronGolem;
@@ -157,6 +158,24 @@ public class AtmosClientTest implements FabricClientGameTest {
 			}
 		}
 		return n;
+	}
+
+	private static void measure(Minecraft mc, double[] last, double[] jump) {
+		if (ClientWeather.tornados.isEmpty()) {
+			return;
+		}
+		var t = ClientWeather.tornados.get(0);
+		double x = ClientWeather.x(t, 1), z = ClientWeather.z(t, 1), y = ClientWeather.ground(t, 1);
+		double raw = mc.level.getHeight(Heightmap.Types.MOTION_BLOCKING, (int) Math.floor(x), (int) Math.floor(z));
+		if (!Double.isNaN(last[0])) {
+			jump[0] = Math.max(jump[0], Math.abs(y - last[0]));
+			jump[1] = Math.max(jump[1], Math.hypot(x - last[1], z - last[2]));
+			jump[2] = Math.max(jump[2], Math.abs(raw - last[3]));
+		}
+		last[0] = y;
+		last[1] = x;
+		last[2] = z;
+		last[3] = raw;
 	}
 
 	private static void portrait(ClientGameTestContext context, TestSingleplayerContext sp, int ef, int distance) {
@@ -833,6 +852,32 @@ public class AtmosClientTest implements FabricClientGameTest {
 		context.runOnClient(client -> ClientPlayNetworking.send(new SettingsChangePayload(Setting.HAIL.ordinal(), Setting.HAIL.def)));
 		context.waitTicks(5);
 		context.setScreen(() -> null);
+		sp.getServer().runOnServer(server -> {
+			java.nio.file.Path file = server.getWorldPath(net.minecraft.world.level.storage.LevelResource.ROOT).resolve("serverconfig/atmos.toml");
+			try {
+				String text = java.nio.file.Files.readString(file);
+				check(text.contains("hail = \"realistic\"") && text.contains("overworld_weather = true"), "menu changes end up in the config file");
+				java.nio.file.Files.writeString(file, text.replace("overworld_weather = true", "overworld_weather = false").replace("season_length = 8", "season_length = 16")
+						.replace("fog = true", "fog = maybe"));
+			} catch (java.io.IOException e) {
+				throw new java.io.UncheckedIOException(e);
+			}
+		});
+		sp.getServer().runCommand("atmos reload");
+		context.waitTicks(25);
+		sp.getServer().runOnServer(server -> {
+			WeatherState st = WeatherState.get(server.overworld());
+			check(!st.on(Setting.OVERWORLD_WEATHER) && st.get(Setting.SEASON_LENGTH) == 2 && st.on(Setting.FOG), "config file is read, broken lines are ignored");
+			check(st.on(Setting.NETHER_WEATHER) && st.systems.isEmpty() && !st.started, "only the Nether keeps its weather");
+		});
+		check(!context.computeOnClient(mc -> ClientWeather.active), "client goes back to vanilla weather");
+		sp.getServer().runCommand("weather rain");
+		context.waitTicks(40);
+		check(sp.getServer().computeOnServer(server -> server.overworld().isRaining()), "vanilla rain works again");
+		sp.getServer().runCommand("atmos set overworld_weather 1");
+		sp.getServer().runCommand("atmos set season_length 1");
+		context.waitTicks(25);
+		check(context.computeOnClient(mc -> ClientWeather.active), "Atmos weather comes back");
 	}
 
 	private static void place(ClientGameTestContext context, TestSingleplayerContext sp, int x, int y, int z, String feature) {
@@ -1495,10 +1540,16 @@ public class AtmosClientTest implements FabricClientGameTest {
 			}
 			check(context.computeOnClient(mc -> ClientWeather.active && !ClientWeather.tornados.isEmpty()), "client gets tornado sync");
 			context.takeScreenshot("atmos_tornado_approach");
-			for (int i = 0; i < 26; i++) {
-				context.waitTicks(10);
-				sp.getServer().runOnServer(server -> steer(server.overworld(), house));
+			double[] last = {Double.NaN, 0, 0, Double.NaN}, jump = new double[3];
+			for (int i = 0; i < 260; i++) {
+				context.waitTicks(1);
+				context.runOnClient(mc -> measure(mc, last, jump));
+				if (i % 10 == 9) {
+					sp.getServer().runOnServer(server -> steer(server.overworld(), house));
+				}
 			}
+			System.out.printf("Tornado smoothness: ground %.2f, sideways %.2f, raw ground %.2f blocks per tick%n", jump[0], jump[1], jump[2]);
+			check(jump[0] < 1.2 && jump[1] < 3, "tornado glides instead of jumping: " + jump[0] + " / " + jump[1]);
 			context.takeScreenshot("atmos_tornado_hit");
 			int after = sp.getServer().computeOnServer(server -> countPlanks(server.overworld(), house));
 			check(after < before, "tornado damaged the house: " + before + " -> " + after);

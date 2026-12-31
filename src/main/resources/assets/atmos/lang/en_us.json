@@ -143,7 +143,7 @@
   "atmos.setting.overworld_weather.tooltip": "Off: ordinary Minecraft weather in the overworld, without seasons. The Nether keeps its own weather.",
   "atmos.command.reload": "Atmos settings reloaded from serverconfig/atmos.toml",
   "atmos.setting.nether_weather": "Nether weather",
-  "atmos.setting.nether_weather.tooltip": "Ash storms over the basalt deltas, ember rain over the wastes, spore drifts in the fungus forests, soul storms in the soul sand valleys. Mild: only sight and sound. Realistic: ash slows and makes you cough without a helmet, embers set you alight, spores make you dizzy or blind, soul storms weaken. A roof of rock above protects.",
+  "atmos.setting.nether_weather.tooltip": "Ash storms over the basalt deltas, ember rain over the wastes, spore drifts in the fungus forests, soul storms in the soul sand valleys. Mild: only sight and sound. Realistic: ash slows you, embers set you alight and make fires spread for a while, spores make you dizzy or blind and let fungi grow, soul storms weaken. A roof of rock above protects.",
   "atmos.radar.product": "Base reflectivity · 0.5° sweep",
   "atmos.update.available": "Atmos: Weather %s is available (you have %s).",
   "atmos.update.download": "[Download]"

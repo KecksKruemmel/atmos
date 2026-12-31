@@ -143,7 +143,7 @@
   "atmos.setting.overworld_weather.tooltip": "Aus: normales Minecraft-Wetter in der Oberwelt, ohne Jahreszeiten. Der Nether behält sein eigenes Wetter.",
   "atmos.command.reload": "Atmos-Einstellungen aus serverconfig/atmos.toml neu geladen",
   "atmos.setting.nether_weather": "Nether-Wetter",
-  "atmos.setting.nether_weather.tooltip": "Aschestürme über den Basaltdeltas, Glutregen über der Ödnis, Sporenflug in den Pilzwäldern, Seelenstürme in den Seelensandtälern. Abgeschwächt: nur Sicht und Geräusch. Realistisch: Asche bremst und lässt dich ohne Helm husten, Glut setzt dich in Brand, Sporen machen schwindlig oder blind, Seelenstürme schwächen. Ein Felsdach darüber schützt.",
+  "atmos.setting.nether_weather.tooltip": "Aschestürme über den Basaltdeltas, Glutregen über der Ödnis, Sporenflug in den Pilzwäldern, Seelenstürme in den Seelensandtälern. Abgeschwächt: nur Sicht und Geräusch. Realistisch: Asche bremst dich, Glut setzt dich in Brand und lässt Feuer eine Zeit lang übergreifen, Sporen machen schwindlig oder blind und lassen Pilze wachsen, Seelenstürme schwächen. Ein Felsdach darüber schützt.",
   "atmos.radar.product": "Reflektivität · Strahl 0,5°",
   "atmos.update.available": "Atmos: Weather %s ist verfügbar (du hast %s).",
   "atmos.update.download": "[Herunterladen]"

@@ -54,6 +54,7 @@ import net.neoforged.neoforge.event.BuildCreativeModeTabContentsEvent;
 import net.neoforged.neoforge.event.RegisterCommandsEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import net.neoforged.neoforge.event.server.ServerStoppedEvent;
+import net.neoforged.neoforge.event.server.ServerStoppingEvent;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.common.Mod;
 import net.neoforged.neoforge.registries.RegisterEvent;
@@ -88,6 +89,7 @@ public class Atmos {
 		modBus.addListener(this::creativeTabs);
 		NeoForge.EVENT_BUS.addListener(this::serverTick);
 		NeoForge.EVENT_BUS.addListener(this::levelTick);
+		NeoForge.EVENT_BUS.addListener(this::stopping);
 		NeoForge.EVENT_BUS.addListener(this::stopped);
 		NeoForge.EVENT_BUS.addListener(this::commands);
 		NeoForge.EVENT_BUS.addListener(this::loggedOut);
@@ -242,6 +244,10 @@ public class Atmos {
 		if (event.getLevel() instanceof ServerLevel level) {
 			ShelterAlarm.tick(level);
 		}
+	}
+
+	private void stopping(ServerStoppingEvent event) {
+		NetherWeather.stopping(event.getServer());
 	}
 
 	private void stopped(ServerStoppedEvent event) {

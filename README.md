@@ -51,7 +51,7 @@ The year runs spring, summer, autumn and winter. Leaves and grass change colour,
 
 ## The Nether
 
-The Nether has its own weather instead of none. Ash storms blow over the basalt deltas, embers rain down in the wastes, spore clouds drift through the crimson and warped forests, and soul storms howl across the soul sand valleys. On the harsh setting they do things to you (ash makes you cough without a helmet, embers set you on fire, spores make you dizzy or blind). Stand under a roof and you are fine.
+The Nether has its own weather instead of none. Ash storms blow over the basalt deltas, embers rain down in the wastes, spore clouds drift through the crimson and warped forests, and soul storms howl across the soul sand valleys. On the harsh setting they do things to you (ash slows you down, embers set you on fire and make nearby fires spread for a while, spores make you dizzy or blind and let fungi and plants grow). Stand under a roof and you are fine.
 
 ## Radar, sirens and shelters
 

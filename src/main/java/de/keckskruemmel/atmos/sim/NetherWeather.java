@@ -45,10 +45,20 @@ public final class NetherWeather {
 		STORMS.clear();
 	}
 
+	public static void stopping(MinecraftServer server) {
+		ServerLevel nether = server.getLevel(Level.NETHER);
+		if (nether != null) {
+			NetherEffects.burnOut(nether, true);
+		}
+	}
+
 	public static void tick(MinecraftServer server) {
 		ServerLevel nether = server.getLevel(Level.NETHER);
 		if (nether == null) {
 			return;
+		}
+		if (nether.getGameTime() % 20 == 0) {
+			NetherEffects.burnOut(nether, false);
 		}
 		List<ServerPlayer> players = nether.players();
 		WeatherState st = WeatherState.get(server.overworld());
@@ -86,8 +96,15 @@ public final class NetherWeather {
 			if (now % 10 == 0) {
 				de.keckskruemmel.atmos.net.AtmosNet.send(p, new NetherPayload(strength > 0.02 ? type[0] : -1, (float) strength));
 			}
-			if (mode == 2 && strength > 0.3 && now % 20 == 0 && !p.isCreative() && !p.isSpectator() && !roofed(nether, p)) {
+			if (mode == 2 && strength > 0.3 && now % 20 == 0 && !p.isCreative() && !p.isSpectator() && !roofed(nether, BlockPos.containing(p.getX(), p.getEyeY(), p.getZ()))) {
 				harm(nether, p, type[0], strength, rnd);
+			}
+			if (mode == 2 && strength > 0.3 && !p.isSpectator()) {
+				if (type[0] == EMBERS && now % 40 == 0) {
+					NetherEffects.spreadFire(nether, p.blockPosition(), rnd);
+				} else if ((type[0] == CRIMSON_SPORES || type[0] == WARPED_SPORES) && now % 10 == 0) {
+					NetherEffects.grow(nether, p.blockPosition(), rnd);
+				}
 			}
 		}
 	}
@@ -135,8 +152,7 @@ public final class NetherWeather {
 		return best;
 	}
 
-	static boolean roofed(ServerLevel level, ServerPlayer p) {
-		BlockPos head = BlockPos.containing(p.getX(), p.getEyeY(), p.getZ());
+	static boolean roofed(ServerLevel level, BlockPos head) {
 		for (int i = 1; i <= 6; i++) {
 			if (level.getBlockState(head.above(i)).isCollisionShapeFullBlock(level, head.above(i))) {
 				return true;
@@ -148,12 +164,7 @@ public final class NetherWeather {
 	private static void harm(ServerLevel level, ServerPlayer p, int type, double strength, RandomSource rnd) {
 		boolean helmet = !p.getItemBySlot(EquipmentSlot.HEAD).isEmpty();
 		switch (type) {
-			case ASH -> {
-				p.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 60, 0, true, false));
-				if (!helmet && rnd.nextDouble() < 0.25 * strength) {
-					p.hurt(level.damageSources().generic(), 1);
-				}
-			}
+			case ASH -> p.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 60, 0, true, false));
 			case EMBERS -> {
 				if (!p.fireImmune() && rnd.nextDouble() < 0.2 * strength) {
 					p.setSecondsOnFire(2);

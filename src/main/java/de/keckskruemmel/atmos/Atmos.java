@@ -55,6 +55,7 @@ import net.minecraftforge.event.RegisterCommandsEvent;
 import net.minecraftforge.event.TickEvent;
 import net.minecraftforge.event.entity.player.PlayerEvent;
 import net.minecraftforge.event.server.ServerStoppedEvent;
+import net.minecraftforge.event.server.ServerStoppingEvent;
 import net.minecraftforge.eventbus.api.IEventBus;
 import net.minecraftforge.fml.DistExecutor;
 import net.minecraftforge.fml.common.Mod;
@@ -92,6 +93,7 @@ public class Atmos {
 		modBus.addListener(this::creativeTabs);
 		MinecraftForge.EVENT_BUS.addListener(this::serverTick);
 		MinecraftForge.EVENT_BUS.addListener(this::levelTick);
+		MinecraftForge.EVENT_BUS.addListener(this::stopping);
 		MinecraftForge.EVENT_BUS.addListener(this::stopped);
 		MinecraftForge.EVENT_BUS.addListener(this::commands);
 		MinecraftForge.EVENT_BUS.addListener(this::loggedOut);
@@ -246,6 +248,10 @@ public class Atmos {
 		if (event.phase == TickEvent.Phase.END && event.level instanceof ServerLevel level) {
 			ShelterAlarm.tick(level);
 		}
+	}
+
+	private void stopping(ServerStoppingEvent event) {
+		NetherWeather.stopping(event.getServer());
 	}
 
 	private void stopped(ServerStoppedEvent event) {

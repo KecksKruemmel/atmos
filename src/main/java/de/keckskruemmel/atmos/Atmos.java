@@ -232,6 +232,7 @@ public class Atmos implements ModInitializer {
 		ServerTickEvents.END_SERVER_TICK.register(WeatherManager::tick);
 		ServerTickEvents.END_SERVER_TICK.register(de.keckskruemmel.atmos.sim.NetherWeather::tick);
 		ServerTickEvents.END_WORLD_TICK.register(ShelterAlarm::tick);
+		ServerLifecycleEvents.SERVER_STOPPING.register(de.keckskruemmel.atmos.sim.NetherWeather::stopping);
 		ServerLifecycleEvents.SERVER_STOPPED.register(server -> {
 			ShelterAlarm.clear();
 			Config.close();

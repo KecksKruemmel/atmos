@@ -49,7 +49,7 @@ Das Jahr läuft Frühling, Sommer, Herbst, Winter. Laub und Gras färben sich um
 
 ## Der Nether
 
-Der Nether hat jetzt eigenes Wetter. Über den Basaltdeltas wehen Aschestürme, in den Ödlanden regnet es Glut, durch Karmesin- und Wirrwälder treiben Sporenwolken, und über die Seelensandtäler fegen Seelenstürme. Auf der harten Stufe hat das Folgen: Asche lässt dich ohne Helm husten, Glut setzt dich in Brand, Sporen machen schwindlig oder blind. Unter einem Dach passiert nichts.
+Der Nether hat jetzt eigenes Wetter. Über den Basaltdeltas wehen Aschestürme, in den Ödlanden regnet es Glut, durch Karmesin- und Wirrwälder treiben Sporenwolken, und über die Seelensandtäler fegen Seelenstürme. Auf der harten Stufe hat das Folgen: Asche bremst dich, Glut setzt dich in Brand und lässt Feuer in der Nähe eine Zeit lang übergreifen, Sporen machen schwindlig oder blind und lassen Pilze und Pflanzen wachsen. Unter einem Dach passiert nichts.
 
 ## Radar, Sirenen und Schutzräume
 

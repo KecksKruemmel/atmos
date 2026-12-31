@@ -4,6 +4,7 @@ import de.keckskruemmel.atmos.net.NetherPayload;
 import de.keckskruemmel.atmos.sim.NetherWeather;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
+import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.util.Mth;
@@ -16,6 +17,7 @@ public final class NetherClient {
 	private static final float[][] COLOURS = {{0.36f, 0.34f, 0.33f}, {0.62f, 0.22f, 0.06f}, {0.48f, 0.07f, 0.06f}, {0.05f, 0.34f, 0.33f}, {0.16f, 0.32f, 0.42f}};
 	private static final float[] SIGHT = {26, 70, 40, 40, 34};
 	private static final int PARTICLES = 60;
+	private static final int DEPTH = 25;
 	public static int type = -1;
 	private static float target;
 	public static float strength;
@@ -63,13 +65,19 @@ public final class NetherClient {
 		driftZ = 0.12f * Mth.sin(a);
 		int n = Math.round(PARTICLES * strength * strength);
 		double px = mc.player.getX(), py = mc.player.getY(), pz = mc.player.getZ();
-		for (int i = 0; i < n; i++) {
-			double x = px + (rnd.nextDouble() - 0.5) * 32, y = py + rnd.nextDouble() * 14 - 3, z = pz + (rnd.nextDouble() - 0.5) * 32;
+		boolean deep = type == NetherWeather.EMBERS || type == NetherWeather.SOUL;
+		for (int i = 0; i < (deep ? n * 5 / 2 : n); i++) {
+			boolean below = i >= n;
+			double x = px + (rnd.nextDouble() - 0.5) * 32, z = pz + (rnd.nextDouble() - 0.5) * 32;
+			double y = below ? py - 3 - rnd.nextDouble() * DEPTH : py + rnd.nextDouble() * 14 - 3;
+			if (below && !level.getBlockState(BlockPos.containing(x, y, z)).isAir()) {
+				continue;
+			}
 			switch (type) {
 				case NetherWeather.ASH -> add(level, rnd.nextInt(3) == 0 ? ParticleTypes.WHITE_ASH : ParticleTypes.ASH, x, y, z, driftX * 3, -0.05, driftZ * 3);
 				case NetherWeather.EMBERS -> {
 					if (rnd.nextInt(3) == 0) {
-						add(level, ParticleTypes.FALLING_LAVA, x, py + 10 + rnd.nextDouble() * 6, z, 0, 0, 0);
+						add(level, ParticleTypes.FALLING_LAVA, x, below ? y : py + 10 + rnd.nextDouble() * 6, z, 0, 0, 0);
 					} else {
 						add(level, ParticleTypes.SMALL_FLAME, x, y, z, driftX, 0.02, driftZ);
 					}

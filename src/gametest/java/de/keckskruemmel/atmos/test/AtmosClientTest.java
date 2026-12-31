@@ -29,6 +29,8 @@ import de.keckskruemmel.atmos.client.RainRenderer;
 import de.keckskruemmel.atmos.client.SettingsScreen;
 import de.keckskruemmel.atmos.client.StormClient;
 import de.keckskruemmel.atmos.net.SettingsChangePayload;
+import de.keckskruemmel.atmos.sim.NetherWeather;
+import de.keckskruemmel.atmos.sim.NetherEffects;
 import de.keckskruemmel.atmos.sim.Season;
 import de.keckskruemmel.atmos.sim.Setting;
 import de.keckskruemmel.atmos.net.RadarPayload;
@@ -1282,6 +1284,9 @@ public class AtmosClientTest implements FabricClientGameTest {
 			if (kind == de.keckskruemmel.atmos.sim.NetherWeather.ASH) {
 				sp.getServer().runCommand("gamemode survival @a");
 				context.waitTicks(45);
+				float health = sp.getServer().computeOnServer(server -> server.getPlayerList().getPlayers().get(0).getHealth());
+				context.waitTicks(200);
+				check(health == 20 && sp.getServer().computeOnServer(server -> server.getPlayerList().getPlayers().get(0).getHealth()) == 20, "an ash storm does not hurt");
 				boolean slowed = sp.getServer().computeOnServer(server -> server.getPlayerList().getPlayers().get(0).hasEffect(MobEffects.SLOWNESS));
 				sp.getServer().runCommand("gamemode creative @a");
 				check(slowed, "an ash storm slows a player in the open");
@@ -1290,6 +1295,73 @@ public class AtmosClientTest implements FabricClientGameTest {
 		sp.getServer().runCommand("atmos clear");
 		context.waitTicks(20);
 		check(context.computeOnClient(mc -> !ClientWeather.active), "no overworld weather in the Nether during Nether storms");
+		sp.getServer().runCommand(in + "fill -12 68 -12 12 99 12 air");
+		sp.getServer().runCommand(in + "fill -12 67 -12 12 67 12 netherrack");
+		sp.getServer().runCommand(in + "fill -12 99 -12 -9 99 12 netherrack");
+		sp.getServer().runCommand(in + "tp @p -9 100 0 facing 4 70 0");
+		for (String name : new String[] {"embers", "soul"}) {
+			sp.getServer().runCommand("execute as @p at @p run atmos nether " + name);
+			context.waitTicks(300);
+			context.takeScreenshot("atmos_nether_down_" + name);
+			sp.getServer().runCommand("atmos clear");
+			context.waitTicks(60);
+		}
+		sp.getServer().runCommand(in + "fill -12 99 -12 12 99 12 netherrack");
+		sp.getServer().runCommand(in + "tp @p 0 100 0");
+		netherEffects(sp, in);
+	}
+
+	private static void netherEffects(TestSingleplayerContext sp, String in) {
+		BlockPos mid = new BlockPos(0, 100, 0);
+		sp.getServer().runCommand(in + "fill 9 100 -12 9 103 12 oak_planks");
+		sp.getServer().runOnServer(server -> {
+			var nether = server.getLevel(net.minecraft.world.level.Level.NETHER);
+			for (int i = 0; i < 3; i++) {
+				nether.setBlockAndUpdate(mid.offset(i * 2 - 4, 0, 0), Blocks.FIRE.defaultBlockState());
+			}
+			for (int i = 0; i < 100; i++) {
+				NetherEffects.spreadFire(nether, mid, nether.random);
+			}
+			check(count(nether, Blocks.FIRE) == 3, "three fires are not hot enough to spread");
+			nether.setBlockAndUpdate(mid.offset(2, 0, 0), Blocks.FIRE.defaultBlockState());
+			for (int i = 0; i < 600; i++) {
+				NetherEffects.spreadFire(nether, mid, nether.random);
+			}
+			int fires = count(nether, Blocks.FIRE);
+			check(fires > 20 && fires <= 100, "embers let fires spread, with a limit: " + fires);
+			check(count(nether, Blocks.OAK_PLANKS) == 100, "the planks still stand");
+			for (int z = -12; z <= 12; z++) {
+				check(!nether.getBlockState(new BlockPos(8, 100, z)).is(Blocks.FIRE), "no fire next to the planks at z " + z);
+			}
+			NetherWeather.stopping(server);
+			check(count(nether, Blocks.FIRE) == 4, "only the four old fires stay: " + count(nether, Blocks.FIRE));
+		});
+		sp.getServer().runCommand(in + "fill -12 100 -12 12 103 12 air");
+		sp.getServer().runCommand(in + "fill -12 99 -12 12 99 12 crimson_nylium");
+		sp.getServer().runCommand(in + "fill -12 98 3 12 98 3 soul_sand");
+		sp.getServer().runCommand(in + "fill -12 99 3 12 99 3 nether_wart");
+		sp.getServer().runOnServer(server -> {
+			var nether = server.getLevel(net.minecraft.world.level.Level.NETHER);
+			for (int i = 0; i < 2000; i++) {
+				NetherEffects.grow(nether, mid, nether.random);
+			}
+			check(count(nether, Blocks.CRIMSON_ROOTS) > 5, "spores let roots grow: " + count(nether, Blocks.CRIMSON_ROOTS));
+			int grown = 0;
+			for (int x = -12; x <= 12; x++) {
+				grown += nether.getBlockState(new BlockPos(x, 99, 3)).getValue(net.minecraft.world.level.block.NetherWartBlock.AGE);
+			}
+			check(grown > 25, "spores let nether wart grow: " + grown);
+		});
+	}
+
+	private static int count(net.minecraft.server.level.ServerLevel level, net.minecraft.world.level.block.Block block) {
+		int n = 0;
+		for (BlockPos p : BlockPos.betweenClosed(-14, 98, -14, 14, 112, 14)) {
+			if (level.getBlockState(p).is(block)) {
+				n++;
+			}
+		}
+		return n;
 	}
 
 	private static void seasons(ClientGameTestContext context, TestSingleplayerContext sp, BlockPos at) {
@@ -1495,6 +1567,10 @@ public class AtmosClientTest implements FabricClientGameTest {
 			sp.getServer().runCommand("time set 6000");
 			if ("radar".equals(System.getenv("ATMOS_ONLY"))) {
 				radarOnly(context, sp);
+				return;
+			}
+			if ("nether".equals(System.getenv("ATMOS_ONLY"))) {
+				nether(context, sp);
 				return;
 			}
 			sp.getServer().runCommand("atmos clear");

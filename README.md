@@ -37,7 +37,7 @@
 
 **Hail.** Pea-sized up to tennis-ball-sized. On the realistic setting it breaks glass and crops, strips leaves and hurts you if you are outside without a roof. A helmet helps. The hail stays on the ground for a while and then melts.
 
-**Blizzards and hurricanes.** Blizzards bring whiteout, drifts and cold that freezes you if you are not dressed for it. Hurricanes form over warm ocean, head for the coast with spiral rain bands and a calm eye, and push a storm surge onto the land that drains away again later.
+**Blizzards and hurricanes.** Blizzards bring whiteout, drifts and cold that freezes you if you are not dressed for it. Hurricanes form over warm ocean, head for the coast with spiral rain bands and a calm eye, and push a storm surge onto the land that drains away again later. The wind shoves players, mobs, items and boats around unless a roof or a wall protects them, and short tornadoes can form in the rain bands. The chat tells you when the eyewall arrives and how long the eye will last.
 
 **Fog.** Morning fog in valleys and over lakes, sea fog, and murk along warm fronts.
 
@@ -99,7 +99,7 @@ Only want the Nether weather? Set `overworld_weather = false` and the overworld 
 | `/atmos set <setting> <level>` | Sets a menu value directly, e.g. `/atmos set hail 1` |
 | `/atmos reload` | Reads `serverconfig/atmos.toml` again |
 
-Keys for `set`: `tornados`, `destruction`, `repair`, `hail`, `fog`, `blizzard`, `hurricanes`, `storm_surge`, `villager_flight`, `seasons`, `season_length`, `nether_weather`, `overworld_weather`.
+Keys for `set`: `tornados`, `destruction`, `repair`, `hail`, `fog`, `blizzard`, `hurricanes`, `storm_surge`, `villager_flight`, `seasons`, `season_length`, `nether_weather`, `overworld_weather`, `hurricane_wind`.
 
 ## Installing
 

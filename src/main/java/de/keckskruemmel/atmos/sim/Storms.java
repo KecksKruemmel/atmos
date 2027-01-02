@@ -16,7 +16,8 @@ import net.minecraft.world.level.biome.Biomes;
 
 public final class Storms {
 	static final double DISSIPATED = 60;
-	static final double LAND_DECAY = 0.996, COOL_DECAY = 0.999, WARM_GAIN = 0.012;
+	static final double LAND_DECAY = 0.996, COOL_DECAY = 0.999, WARM_GAIN = 0.012, OLD_DECAY = 0.992;
+	static final int BIRTHPLACES = 16;
 	static final int SYNC_RANGE = 2400;
 
 	private Storms() {
@@ -32,15 +33,18 @@ public final class Storms {
 			h.age++;
 			if (now % 20 == 0) {
 				Holder<Biome> b = biome(level, h.x, h.z);
+				if (h.age >= h.life) {
+					h.wind *= OLD_DECAY;
+				}
 				if (!b.is(BiomeTags.IS_OCEAN)) {
 					h.wind *= LAND_DECAY;
-				} else if (warmSea(b)) {
+				} else if (warmSea(b) && h.age < h.life) {
 					h.wind += (h.potential - h.wind) * WARM_GAIN;
 				} else {
 					h.wind *= COOL_DECAY;
 				}
 			}
-			return h.wind < DISSIPATED || h.age >= h.life || st.far(h.x, h.z, 8000);
+			return h.wind < DISSIPATED || st.far(h.x, h.z, 8000);
 		});
 		st.blizzards.removeIf(b -> {
 			b.x += b.vx;
@@ -68,9 +72,16 @@ public final class Storms {
 		if (due && !hurricaneSeason(rnd)) {
 			st.nextHurricane = now + 12000;
 		} else if (due) {
-			double a = rnd.nextDouble() * Math.PI * 2, d = 1500 + rnd.nextDouble() * 1000;
-			double x = at[0] + Math.cos(a) * d, z = at[1] + Math.sin(a) * d;
-			if (warmSea(biome(level, x, z))) {
+			double a = 0, x = 0, z = 0;
+			boolean found = false;
+			for (int i = 0; i < BIRTHPLACES && !found; i++) {
+				a = rnd.nextDouble() * Math.PI * 2;
+				double d = 1500 + rnd.nextDouble() * 1000;
+				x = at[0] + Math.cos(a) * d;
+				z = at[1] + Math.sin(a) * d;
+				found = warmSea(biome(level, x, z));
+			}
+			if (found) {
 				double heading = a + Math.PI + (rnd.nextDouble() - 0.5) * 0.7, speed = 0.12 + rnd.nextDouble() * 0.1;
 				spawnHurricane(st, x, z, Math.cos(heading) * speed, Math.sin(heading) * speed, Hurricane.TYPICAL[0],
 						125 + 150 * Math.pow(rnd.nextDouble(), 1.5), rnd);
@@ -177,7 +188,7 @@ public final class Storms {
 				}
 			}
 		}
-		return new StormPayload(st.get(Setting.BLIZZARD), hs, bs);
+		return new StormPayload(st.get(Setting.BLIZZARD), st.on(Setting.HURRICANE_WIND), hs, bs);
 	}
 
 	public static void markers(Snapshot snap, List<RadarPayload.Marker> markers) {
@@ -186,6 +197,15 @@ public final class Storms {
 			markers.add(new RadarPayload.Marker(RadarPayload.HURRICANE, (int) h.x, (int) h.z, (float) (h.vx * 1200), (float) (h.vz * 1200),
 					c == 0 ? Component.translatable("atmos.radar.tropical_storm") : Component.translatable("atmos.radar.hurricane", c)));
 		}
+	}
+
+	static String minutes(double ticks) {
+		return String.valueOf(Math.max(1, Math.round(ticks / 1200)));
+	}
+
+	public static Component name(Hurricane h) {
+		int c = h.category();
+		return c == 0 ? Component.translatable("atmos.hurricane.tropical_storm") : Component.translatable("atmos.hurricane.name", c);
 	}
 
 	public static boolean warnings(Snapshot snap, double x, double z, int span, List<RadarPayload.Line> lines) {
@@ -201,6 +221,10 @@ public final class Storms {
 					? Component.translatable("atmos.radar.tropical_storm_warning", String.format("%.0f", d), WeatherManager.compass(dx, dz), WeatherManager.compass(h.vx, h.vz))
 					: Component.translatable("atmos.radar.hurricane_warning", c, String.format("%.0f", d), WeatherManager.compass(dx, dz),
 							WeatherManager.compass(h.vx, h.vz), String.format("%.0f", h.wind))));
+			double eta = h.arrival(x, z);
+			if (eta >= 0) {
+				lines.add(new RadarPayload.Line(0xFFFFA040, Component.translatable("atmos.radar.hurricane_eta", minutes(eta))));
+			}
 		}
 		for (Blizzard b : snap.blizzards) {
 			double dx = b.x - x, dz = b.z - z, d = Math.sqrt(dx * dx + dz * dz);

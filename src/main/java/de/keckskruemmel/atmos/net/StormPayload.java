@@ -6,7 +6,7 @@ import java.util.List;
 
 import net.minecraft.network.FriendlyByteBuf;
 
-public record StormPayload(int blizzardMode, List<HurricaneInfo> hurricanes, List<BlizzardInfo> blizzards) {
+public record StormPayload(int blizzardMode, boolean push, List<HurricaneInfo> hurricanes, List<BlizzardInfo> blizzards) {
 	public static final int MAX = 8;
 
 	public record HurricaneInfo(long id, float x, float z, float vx, float vz, float wind, float eye) {
@@ -17,6 +17,7 @@ public record StormPayload(int blizzardMode, List<HurricaneInfo> hurricanes, Lis
 
 	public void write(FriendlyByteBuf buf) {
 		buf.writeVarInt(blizzardMode);
+		buf.writeBoolean(push);
 		int n = Math.min(hurricanes.size(), MAX);
 		buf.writeVarInt(n);
 		for (HurricaneInfo h : hurricanes.subList(0, n)) {
@@ -43,6 +44,7 @@ public record StormPayload(int blizzardMode, List<HurricaneInfo> hurricanes, Lis
 
 	public static StormPayload read(FriendlyByteBuf buf) {
 		int mode = buf.readVarInt();
+		boolean push = buf.readBoolean();
 		int n = Math.min(buf.readVarInt(), MAX);
 		List<HurricaneInfo> hs = new ArrayList<>(n);
 		for (int i = 0; i < n; i++) {
@@ -53,6 +55,6 @@ public record StormPayload(int blizzardMode, List<HurricaneInfo> hurricanes, Lis
 		for (int i = 0; i < n; i++) {
 			bs.add(new BlizzardInfo(buf.readLong(), buf.readFloat(), buf.readFloat(), buf.readFloat(), buf.readFloat(), buf.readFloat(), buf.readFloat()));
 		}
-		return new StormPayload(mode, hs, bs);
+		return new StormPayload(mode, push, hs, bs);
 	}
 }

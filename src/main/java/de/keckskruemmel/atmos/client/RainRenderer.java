@@ -32,7 +32,7 @@ public final class RainRenderer {
 		double speed = Math.sqrt(ClientWeather.windX * ClientWeather.windX + ClientWeather.windZ * ClientWeather.windZ);
 		float leanX = 0, leanZ = 0;
 		if (speed > 1) {
-			double lean = Math.min(0.7, 0.8 * speed / 100);
+			double lean = Math.min(speed > 88 ? 0.7 + Math.min(0.45, (speed - 88) / 250) : 0.7, 0.8 * speed / 100);
 			leanX = (float) (-ClientWeather.windX / speed * lean);
 			leanZ = (float) (-ClientWeather.windZ / speed * lean);
 		}

@@ -114,7 +114,7 @@ public final class TornadoRenderer {
 		if (((ClientLevelAccessor) level).atmos$getSkyFlashTime() > 0) {
 			ambient = Math.max(ambient, 1.15);
 		}
-		visibility = 2500 * (1 - 0.8 * level.getRainLevel(partial));
+		visibility = 2500 * (1 - 0.8 * level.getRainLevel(partial)) * (1 - 0.55 * StormClient.murk);
 	}
 
 	static void pass(MultiBufferSource consumers, RenderType type, Consumer<VertexConsumer> body) {

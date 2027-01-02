@@ -37,7 +37,7 @@
 
 **Hagel.** Von erbsengroß bis tennisballgroß. Auf der realistischen Stufe gehen Glas und Felder kaputt, Bäume verlieren Laub, und wer ohne Dach draußen steht, nimmt Schaden. Ein Helm hilft. Der Hagel bleibt eine Zeit lang liegen und schmilzt dann.
 
-**Blizzards und Hurrikans.** Ein Blizzard bringt Whiteout, Schneeverwehungen und Kälte, die dich einfriert, wenn du nicht passend angezogen bist. Hurrikans entstehen über warmem Meer, ziehen mit Regenbändern und ruhigem Auge auf die Küste zu und drücken eine Sturmflut an Land, die danach wieder abläuft.
+**Blizzards und Hurrikans.** Ein Blizzard bringt Whiteout, Schneeverwehungen und Kälte, die dich einfriert, wenn du nicht passend angezogen bist. Hurrikans entstehen über warmem Meer, ziehen mit Regenbändern und ruhigem Auge auf die Küste zu und drücken eine Sturmflut an Land, die danach wieder abläuft. Der Wind schiebt Spieler, Mobs, Items und Boote weg, solange kein Dach und keine Wand schützt, und in den Regenbändern können kurze Tornados entstehen. Im Chat steht, wann die Eyewall kommt und wie lange das Auge noch dauert.
 
 **Nebel.** Morgennebel in Tälern und über Seen, Seenebel und trübe Luft an Warmfronten.
 
@@ -99,7 +99,7 @@ Du willst nur das Nether Wetter? Setz `overworld_weather = false`, dann hat die 
 | `/atmos set <einstellung> <stufe>` | Setzt einen Menüwert direkt, z. B. `/atmos set hail 1` |
 | `/atmos reload` | Liest `serverconfig/atmos.toml` neu ein |
 
-Namen für `set`: `tornados`, `destruction`, `repair`, `hail`, `fog`, `blizzard`, `hurricanes`, `storm_surge`, `villager_flight`, `seasons`, `season_length`, `nether_weather`, `overworld_weather`.
+Namen für `set`: `tornados`, `destruction`, `repair`, `hail`, `fog`, `blizzard`, `hurricanes`, `storm_surge`, `villager_flight`, `seasons`, `season_length`, `nether_weather`, `overworld_weather`, `hurricane_wind`.
 
 ## Installation
 

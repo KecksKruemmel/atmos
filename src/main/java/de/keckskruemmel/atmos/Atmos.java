@@ -256,6 +256,7 @@ public class Atmos {
 
 	private void stopped(ServerStoppedEvent event) {
 		ShelterAlarm.clear();
+			de.keckskruemmel.atmos.sim.HurricaneEffects.clear();
 		Config.close();
 		NetherWeather.clear();
 	}

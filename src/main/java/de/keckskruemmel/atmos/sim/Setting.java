@@ -15,7 +15,8 @@ public enum Setting {
 	SEASONS(1, 1),
 	SEASON_LENGTH(1, 3),
 	NETHER_WEATHER(2, 2),
-	OVERWORLD_WEATHER(1, 1);
+	OVERWORLD_WEATHER(1, 1),
+	HURRICANE_WIND(1, 1);
 
 	public final int def, max;
 

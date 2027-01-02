@@ -20,7 +20,7 @@ import net.minecraftforge.network.simple.SimpleChannel;
  * which the client entrypoint installs, so this class never touches client code.
  */
 public final class AtmosNet {
-	private static final String VERSION = "1";
+	private static final String VERSION = "2";
 	public static final SimpleChannel CHANNEL = NetworkRegistry.newSimpleChannel(Atmos.id("main"), () -> VERSION, VERSION::equals,
 			VERSION::equals);
 	public static Consumer<Object> clientHandler = msg -> {

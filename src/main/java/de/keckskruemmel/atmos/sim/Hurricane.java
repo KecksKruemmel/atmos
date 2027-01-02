@@ -15,6 +15,8 @@ public final class Hurricane {
 	public double wind, potential;
 	public double eye;
 	public long age, life;
+	/** Only for drawing: lets a storm that just came into view appear softly. */
+	public double fade = 1;
 
 	public static int category(double windKmh) {
 		int c = 0;
@@ -43,6 +45,42 @@ public final class Hurricane {
 			return r < e ? 0.1 * r / e : 0.1 + 0.9 * smooth((r - e) / (m - e));
 		}
 		return Math.pow(m / r, 0.6) * (1 - smooth((r - RADIUS * 0.65) / (RADIUS * 0.35)));
+	}
+
+	/** Like the wind profile, but without the calm eye: how hard the storm as a whole hits this distance. */
+	public double envelope(double r) {
+		return r < rmw() ? 1 : r > RADIUS ? 0 : profile(r);
+	}
+
+	/** Clouds and rain thin out while the storm dies, instead of vanishing all at once. */
+	public double presence() {
+		return fade * smooth((wind - Storms.DISSIPATED) / 32);
+	}
+
+	/** How far the air pressure falls below normal, in hPa (Atkinson and Holliday, profile after Holland). */
+	public double pressureDrop(double r) {
+		if (r >= RADIUS) {
+			return 0;
+		}
+		double centre = Math.pow(wind / 1.852 / 6.7, 1 / 0.644);
+		return centre * (1 - Math.exp(-Math.pow(rmw() / Math.max(1, r), 1.3))) * (1 - smooth((r - RADIUS * 0.5) / (RADIUS * 0.5)));
+	}
+
+	/** Ticks until this point leaves the eye, or -1 if the storm stands still. */
+	public double eyeLeft(double px, double pz) {
+		double v2 = vx * vx + vz * vz, dx = px - x, dz = pz - z;
+		if (v2 < 1e-6) {
+			return -1;
+		}
+		double along = dx * vx + dz * vz, c = dx * dx + dz * dz - eye * eye;
+		return (along + Math.sqrt(Math.max(0, along * along - v2 * c))) / v2;
+	}
+
+	/** Ticks until the eyewall reaches this point, or -1 if the storm passes by. */
+	public double arrival(double px, double pz) {
+		double v2 = vx * vx + vz * vz, dx = px - x, dz = pz - z, m = rmw();
+		double along = dx * vx + dz * vz, c = dx * dx + dz * dz - m * m, root = along * along - v2 * c;
+		return v2 < 1e-6 || along <= 0 || c <= 0 || root < 0 ? -1 : (along - Math.sqrt(root)) / v2;
 	}
 
 	public double[] wind(double px, double pz) {
@@ -83,7 +121,13 @@ public final class Hurricane {
 			return 0;
 		}
 		double wall = 1.15 * Math.exp(-Math.pow((r - m) / (0.45 * m), 2)), cdo = 0.35 * Math.exp(-Math.pow(r / (3.2 * m), 2));
-		return clearEye(r) * (wall + cdo + 0.75 * band(px, pz, time)) * strength();
+		return clearEye(r) * (wall + cdo + 0.75 * band(px, pz, time)) * strength() * presence();
+	}
+
+	/** The closed cloud shield over the storm, in which no fair weather clouds can form. */
+	public double shield(double px, double pz) {
+		double m = rmw();
+		return (1 - smooth((Math.hypot(px - x, pz - z) - 4.6 * m) / (1.4 * m))) * presence();
 	}
 
 	public double cover(double px, double pz, double time) {
@@ -92,7 +136,7 @@ public final class Hurricane {
 			return 0;
 		}
 		double cdo = Math.min(1, 1.6 * Math.exp(-Math.pow(r / (3.6 * m), 2)));
-		return clearEye(r) * Math.max(cdo, Math.min(1, 1.3 * band(px, pz, time)));
+		return clearEye(r) * Math.max(cdo, Math.min(1, 1.3 * band(px, pz, time))) * presence();
 	}
 
 	public Hurricane at(double dt) {

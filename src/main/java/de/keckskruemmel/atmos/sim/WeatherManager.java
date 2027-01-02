@@ -540,7 +540,25 @@ public final class WeatherManager {
 		return st.started && st.now(level.getGameTime()).precip(pos.getX() + 0.5, pos.getZ() + 0.5) >= 0.06;
 	}
 
+	/** Hurricane force winds are here or less than a minute away. The eye is no all-clear. */
+	static boolean hurricaneAlarm(WeatherState st, double x, double z) {
+		if (!st.on(Setting.HURRICANES)) {
+			return false;
+		}
+		for (Hurricane h : st.hurricanes) {
+			for (int dt = 0; dt <= 1200; dt += 200) {
+				if (h.wind * h.envelope(Math.hypot(h.x + h.vx * dt - x, h.z + h.vz * dt - z)) >= Hurricane.CATEGORY[0]) {
+					return true;
+				}
+			}
+		}
+		return false;
+	}
+
 	public static boolean alarm(ServerLevel level, BlockPos pos, double range) {
+		if (hurricaneAlarm(WeatherState.get(level), pos.getX(), pos.getZ())) {
+			return true;
+		}
 		for (Tornado t : WeatherState.get(level).tornados) {
 			for (int dt = 0; dt <= 1200; dt += 100) {
 				double dx = t.x + t.vx * dt - pos.getX(), dz = t.z + t.vz * dt - pos.getZ(), r = range + t.width();

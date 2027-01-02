@@ -39,6 +39,8 @@ import de.keckskruemmel.atmos.sim.FogModel;
 import de.keckskruemmel.atmos.sim.Front;
 import de.keckskruemmel.atmos.sim.HailEffects;
 import de.keckskruemmel.atmos.sim.Hurricane;
+import de.keckskruemmel.atmos.sim.HurricaneEffects;
+import de.keckskruemmel.atmos.sim.HurricaneWind;
 import de.keckskruemmel.atmos.sim.PressureSystem;
 import de.keckskruemmel.atmos.sim.Snapshot;
 import de.keckskruemmel.atmos.sim.StormCell;
@@ -471,6 +473,93 @@ public class AtmosClientTest implements FabricClientGameTest {
 		Snapshot s = new Snapshot(List.of(), List.of(), List.of(h), List.of(), 0, 0);
 		check(s.hurricaneCover(0, 0) < 0.1 && s.hurricaneCover(2 * m, 0) > 0.95 && s.clouds(2 * m, 0)[1] < 0.05, "clear eye, closed overcast around it, no cumulus");
 		check(s.precip(m, 0) > 0.8 && Math.hypot(s.wind(m, 0)[0], s.wind(m, 0)[1]) > 200, "the weather field carries the hurricane's rain and wind");
+		double deep = s.pressure(0, 0), rim = s.pressure(Hurricane.RADIUS, 0);
+		System.out.println("[atmos-test] hurricane pressure: eye " + deep + ", eyewall " + s.pressure(m, 0) + ", rim " + rim);
+		check(deep > 890 && deep < 945 && s.pressure(m, 0) > deep && Math.abs(rim - 1013) < 1, "deep low pressure in a category 4 eye: " + deep);
+		check(s.thunder(m, 0) > 0.4 && s.thunder(0, 0) < 0.1, "thunder in the eyewall, none in the eye");
+		check(s.hurricaneForce(0, 0) == 230, "the eye still counts as part of the storm for the surge");
+		Hurricane dying = h.copy();
+		dying.wind = 61;
+		check(h.presence() == 1 && dying.presence() < 0.02 && dying.precip(m, 0, 0) < 0.02, "a dying hurricane fades out");
+		for (int i = 0; i < 2000; i++) {
+			double g = HurricaneWind.gust(i * 7, i * 3, i * 5);
+			check(g > 0.7 && g < 1.35, "gusts stay in range: " + g);
+		}
+		check(StormClient.eyewallSight(230, 1, false) < 70 && StormClient.eyewallSight(230, 1, true) > 200 && StormClient.eyewallSight(60, 1, false) >= AtmosFog.CLEAR
+				&& StormClient.eyewallSight(230, 0, false) >= AtmosFog.CLEAR, "bad sight only in the eyewall and outside");
+		Hurricane pass = h.copy();
+		pass.x = -900;
+		pass.vx = 0.2;
+		List<String> news = new ArrayList<>();
+		JsonObject en = lang("en_us");
+		int told = 0;
+		int[] next = new int[1];
+		double eta = pass.arrival(0, 0);
+		check(Math.abs(eta - (900 - m) / 0.2) < 1, "arrival time of the eyewall: " + eta);
+		for (int t = 0; t < 12000; t += 20) {
+			Component c = HurricaneEffects.news(pass.at(t), 0, 0, told, next);
+			told = next[0];
+			if (c != null) {
+				checkKeys(en, c);
+				news.add(((TranslatableContents) c.getContents()).getKey().substring("atmos.hurricane.".length()));
+			}
+		}
+		check(news.equals(List.of("coming", "wall", "eye_left", "over")), "a player hears every phase once: " + news);
+	}
+
+	private static double drift(ClientGameTestContext context, int ticks) {
+		double[] from = context.computeOnClient(mc -> {
+			mc.player.getAbilities().flying = false;
+			return new double[]{mc.player.getX(), mc.player.getZ()};
+		});
+		context.waitTicks(ticks);
+		return context.computeOnClient(mc -> Math.hypot(mc.player.getX() - from[0], mc.player.getZ() - from[1]));
+	}
+
+	/** The wind has to push whatever stands outside, and nothing under a roof. */
+	private static void hurricaneForce(ClientGameTestContext context, TestSingleplayerContext sp, int x0, int z0) {
+		BlockPos siren = new BlockPos(x0 + 23, 71, z0 - 10);
+		sp.getServer().runOnServer(server -> server.overworld().setBlockAndUpdate(siren, Atmos.SIREN.defaultBlockState()));
+		sp.getServer().runCommand(String.format("tp @p %d 71 %d", x0 + 20, z0 + 10));
+		context.waitTicks(10);
+		double open = drift(context, 30);
+		sp.getServer().runCommand(String.format("fill %d 75 %d %d 75 %d stone", x0 + 16, z0 + 7, x0 + 24, z0 + 15));
+		sp.getServer().runCommand(String.format("tp @p %d 71 %d", x0 + 20, z0 + 11));
+		context.waitTicks(20);
+		double roofed = drift(context, 30);
+		sp.getServer().runCommand(String.format("fill %d 75 %d %d 75 %d air", x0 + 16, z0 + 7, x0 + 24, z0 + 15));
+		sp.getServer().runCommand("atmos set hurricane_wind 0");
+		sp.getServer().runCommand(String.format("tp @p %d 71 %d", x0 + 20, z0 + 10));
+		context.waitTicks(40);
+		double off = drift(context, 30);
+		sp.getServer().runCommand("atmos set hurricane_wind 1");
+		sp.getServer().runCommand(String.format("summon cow %d 71 %d {Tags:[\"windy\"]}", x0 + 20, z0 + 10));
+		context.waitTicks(60);
+		double cow = sp.getServer().computeOnServer(server -> {
+			var cows = server.overworld().getEntitiesOfClass(Cow.class, new AABB(x0 - 60, 40, z0 - 60, x0 + 80, 100, z0 + 80), c -> c.getTags().contains("windy"));
+			double d = cows.isEmpty() ? -1 : Math.hypot(cows.get(0).getX() - x0 - 20, cows.get(0).getZ() - z0 - 10);
+			cows.forEach(c -> c.discard());
+			return d;
+		});
+		boolean alarm = sp.getServer().computeOnServer(server -> server.overworld().getBlockState(siren).getValue(SirenBlock.ACTIVE));
+		System.out.println("[atmos-test] hurricane push: open " + open + ", under a roof " + roofed + ", switched off " + off + ", cow " + cow + ", siren " + alarm);
+		check(open > 1.2 && roofed < 0.1 && off < 0.1, "wind pushes players outside only: " + open + "/" + roofed + "/" + off);
+		check(cow > 1.2, "wind pushes animals: " + cow);
+		check(alarm, "siren sounds in hurricane force winds");
+		sp.getServer().runOnServer(server -> {
+			ServerLevel level = server.overworld();
+			level.setBlockAndUpdate(siren, Blocks.AIR.defaultBlockState());
+			WeatherState st = WeatherState.get(level);
+			Hurricane h = st.hurricanes.get(0);
+			double r = h.rmw() * 3;
+			Tornado t = HurricaneEffects.spawnTornado(st, st.now(level.getGameTime()), h.x + r, h.z, level.random);
+			check(t.ef <= 1 && st.cell(t.cellId) != null, "rain bands bring weak tornadoes");
+			st.tornados.clear();
+			st.cells.clear();
+			System.out.println("[atmos-test] radio: " + WeatherRadioItem.report(level, server.getPlayerList().getPlayers().get(0)).getString());
+			JsonObject en = lang("en_us");
+			WeatherRadioItem.report(level, server.getPlayerList().getPlayers().get(0)).getSiblings().forEach(c -> checkKeys(en, c));
+		});
 	}
 
 	private static int water(ServerLevel level, int x0, int x1, int y0, int y1, int z0, int z1, boolean sources) {
@@ -576,6 +665,15 @@ public class AtmosClientTest implements FabricClientGameTest {
 		sp.getServer().runCommand(String.format("tp @p %d 76 %d facing %d 63 %d", x0 + 26, z0 + 18, x0 + 6, z0));
 		context.waitTicks(30);
 		context.takeScreenshot("atmos_hurricane_surge");
+		hurricaneForce(context, sp, x0, z0);
+		sp.getServer().runCommand(String.format("tp @p %d 72 %d facing %d 68 %d", x0 + 21, z0, x0 - 20, z0 - 6));
+		context.waitTicks(6);
+		context.takeScreenshot("atmos_hurricane_eyewall");
+		sp.getServer().runOnServer(server -> {
+			var p = server.getPlayerList().getPlayers().get(0);
+			p.getAbilities().flying = true;
+			p.onUpdateAbilities();
+		});
 		double[] c = sp.getServer().computeOnServer(server -> {
 			Hurricane h = WeatherState.get(server.overworld()).hurricanes.get(0);
 			return new double[]{h.x, h.z, h.eye};
@@ -590,6 +688,15 @@ public class AtmosClientTest implements FabricClientGameTest {
 		sp.getServer().runCommand(String.format(Locale.ROOT, "tp @p %.0f 470 %.0f facing %.0f 0 %.0f", c[0], c[1] + 1, c[0], c[1]));
 		context.waitTicks(40);
 		context.takeScreenshot("atmos_hurricane_above");
+		sp.getServer().runCommand(String.format(Locale.ROOT, "tp @p %.0f 720 %.0f facing %.0f 200 %.0f", c[0], c[1] + 420, c[0], c[1]));
+		context.waitTicks(40);
+		context.takeScreenshot("atmos_hurricane_space");
+		sp.getServer().runCommand(String.format(Locale.ROOT, "tp @p %.0f 95 %.0f facing %.0f 190 %.0f", c[0] + 300, c[1] + 60, c[0], c[1]));
+		context.waitTicks(200);
+		context.takeScreenshot("atmos_hurricane_bands");
+		sp.getServer().runCommand(String.format(Locale.ROOT, "tp @p %.0f 95 %.0f facing %.0f 150 %.0f", c[0] + 560, c[1] + 60, c[0], c[1]));
+		context.waitTicks(200);
+		context.takeScreenshot("atmos_hurricane_far");
 		sp.getServer().runCommand(String.format("tp @p %d 72 %d", x0 + 20, z0 + 10));
 		sp.getServer().runCommand("atmos clear");
 		java.util.Set<Long> away = new java.util.HashSet<>();
@@ -1561,6 +1668,12 @@ public class AtmosClientTest implements FabricClientGameTest {
 			return;
 		}
 		fieldLogic();
+		if ("hurricane".equals(System.getenv("ATMOS_ONLY"))) {
+			try (TestSingleplayerContext sp = context.worldBuilder().setUseConsistentSettings(false).adjustSettings(c -> c.setSeed("2024")).create()) {
+				hurricane(context, sp);
+			}
+			return;
+		}
 		try (TestSingleplayerContext sp = context.worldBuilder().create()) {
 			sp.getClientWorld().waitForChunksRender();
 			sp.getServer().runCommand("gamemode creative @a");

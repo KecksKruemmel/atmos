@@ -71,9 +71,10 @@ final class WindSound extends AbstractTickableSoundInstance {
 			return;
 		}
 		boolean roofed = !mc.level.canSeeSky(BlockPos.containing(mc.player.getX(), mc.player.getEyeY(), mc.player.getZ()));
-		float target = loudness.get() * (roofed ? 0.35f : 1);
+		float gust = StormClient.gale > 80 && speed() > 1 ? Math.max(0.7f, Math.min(1.25f, StormClient.gale / speed())) : 1;
+		float target = Math.min(1, loudness.get() * gust) * (roofed ? 0.35f : 1);
 		volume += (target - volume) * 0.03f;
-		pitch = (0.92f + Math.min(0.15f, speed() / 1000)) * (NetherClient.howl() > 0 ? NetherClient.pitch() : 1);
+		pitch = (0.92f + Math.min(0.15f, speed() / 1000)) * (0.85f + 0.15f * gust) * (NetherClient.howl() > 0 ? NetherClient.pitch() : 1);
 		if (target <= 0.02f && volume < 0.02f) {
 			stop();
 		}

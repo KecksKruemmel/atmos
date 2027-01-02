@@ -9,7 +9,7 @@ import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 
-public record StormPayload(int blizzardMode, List<HurricaneInfo> hurricanes, List<BlizzardInfo> blizzards) implements CustomPacketPayload {
+public record StormPayload(int blizzardMode, boolean push, List<HurricaneInfo> hurricanes, List<BlizzardInfo> blizzards) implements CustomPacketPayload {
 	public static final Type<StormPayload> TYPE = new Type<>(Atmos.id("storms"));
 	public static final StreamCodec<RegistryFriendlyByteBuf, StormPayload> CODEC = CustomPacketPayload.codec(StormPayload::write, StormPayload::read);
 	public static final int MAX = 8;
@@ -22,6 +22,7 @@ public record StormPayload(int blizzardMode, List<HurricaneInfo> hurricanes, Lis
 
 	private void write(FriendlyByteBuf buf) {
 		buf.writeVarInt(blizzardMode);
+		buf.writeBoolean(push);
 		int n = Math.min(hurricanes.size(), MAX);
 		buf.writeVarInt(n);
 		for (HurricaneInfo h : hurricanes.subList(0, n)) {
@@ -48,6 +49,7 @@ public record StormPayload(int blizzardMode, List<HurricaneInfo> hurricanes, Lis
 
 	private static StormPayload read(FriendlyByteBuf buf) {
 		int mode = buf.readVarInt();
+		boolean push = buf.readBoolean();
 		int n = Math.min(buf.readVarInt(), MAX);
 		List<HurricaneInfo> hs = new ArrayList<>(n);
 		for (int i = 0; i < n; i++) {
@@ -58,7 +60,7 @@ public record StormPayload(int blizzardMode, List<HurricaneInfo> hurricanes, Lis
 		for (int i = 0; i < n; i++) {
 			bs.add(new BlizzardInfo(buf.readLong(), buf.readFloat(), buf.readFloat(), buf.readFloat(), buf.readFloat(), buf.readFloat(), buf.readFloat()));
 		}
-		return new StormPayload(mode, hs, bs);
+		return new StormPayload(mode, push, hs, bs);
 	}
 
 	@Override

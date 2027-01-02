@@ -235,6 +235,7 @@ public class Atmos implements ModInitializer {
 		ServerLifecycleEvents.SERVER_STOPPING.register(de.keckskruemmel.atmos.sim.NetherWeather::stopping);
 		ServerLifecycleEvents.SERVER_STOPPED.register(server -> {
 			ShelterAlarm.clear();
+			de.keckskruemmel.atmos.sim.HurricaneEffects.clear();
 			Config.close();
 			de.keckskruemmel.atmos.sim.NetherWeather.clear();
 		});

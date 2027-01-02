@@ -40,12 +40,12 @@ public final class StormSurge {
 
 	public static double rise(ServerLevel level, Snapshot snap, double x, double z) {
 		double[] w = snap.hurricaneWind(x, z);
-		double speed = Math.hypot(w[0], w[1]);
+		double speed = snap.hurricaneForce(x, z), len = Math.hypot(w[0], w[1]) + 1e-6;
 		if (speed <= SURGE_WIND) {
 			return 0;
 		}
 		double h = Math.min(MAX_RISE, (speed - SURGE_WIND) * BLOCKS_PER_KMH);
-		BlockPos upwind = BlockPos.containing(x - w[0] / speed * UPWIND, level.getSeaLevel(), z - w[1] / speed * UPWIND);
+		BlockPos upwind = BlockPos.containing(x - w[0] / len * UPWIND, level.getSeaLevel(), z - w[1] / len * UPWIND);
 		return level.getBiome(upwind).is(BiomeTags.IS_OCEAN) ? h : h * 0.3;
 	}
 

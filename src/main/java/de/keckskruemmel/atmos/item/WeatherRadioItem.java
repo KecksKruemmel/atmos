@@ -2,7 +2,9 @@ package de.keckskruemmel.atmos.item;
 
 import java.util.Locale;
 
+import de.keckskruemmel.atmos.sim.Hurricane;
 import de.keckskruemmel.atmos.sim.Snapshot;
+import de.keckskruemmel.atmos.sim.Storms;
 import de.keckskruemmel.atmos.sim.Tornado;
 import de.keckskruemmel.atmos.sim.WeatherManager;
 import de.keckskruemmel.atmos.sim.WeatherState;
@@ -15,7 +17,7 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.level.Level;
 
 public class WeatherRadioItem extends Item {
-	public static final double WARN_RANGE = 800;
+	public static final double WARN_RANGE = 800, HURRICANE_RANGE = 2000;
 	public static final int COOLDOWN = 40;
 
 	public WeatherRadioItem(Properties properties) {
@@ -29,6 +31,23 @@ public class WeatherRadioItem extends Item {
 			player.getCooldowns().addCooldown(player.getItemInHand(hand), COOLDOWN);
 		}
 		return InteractionResult.SUCCESS;
+	}
+
+	private static Component hurricane(Snapshot snap, double x, double z, Component text) {
+		Hurricane nearest = null;
+		double best = HURRICANE_RANGE;
+		for (Hurricane h : snap.hurricanes) {
+			double d = Math.hypot(h.x - x, h.z - z);
+			if (d < best) {
+				best = d;
+				nearest = h;
+			}
+		}
+		if (nearest == null) {
+			return text;
+		}
+		Component warning = Component.translatable("atmos.radio.hurricane", Storms.name(nearest), WeatherManager.compass(nearest.x - x, nearest.z - z), (int) best);
+		return Component.empty().append(warning).append(Component.literal(" | ")).append(text);
 	}
 
 	public static Component report(ServerLevel level, Player player) {
@@ -51,7 +70,7 @@ public class WeatherRadioItem extends Item {
 			}
 		}
 		if (nearest == null) {
-			return text;
+			return hurricane(snap, x, z, text);
 		}
 		Component warning = Component.translatable("atmos.radio.tornado", nearest.ef, WeatherManager.compass(nearest.x - x, nearest.z - z), (int) best);
 		return Component.empty().append(warning).append(Component.literal(" | ")).append(text);

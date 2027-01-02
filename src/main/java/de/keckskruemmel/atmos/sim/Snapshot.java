@@ -148,6 +148,15 @@ public final class Snapshot {
 		return new double[]{wx, wz};
 	}
 
+	/** Strongest wind of a storm at this distance. The calm eye counts as part of the storm. */
+	public double hurricaneForce(double x, double z) {
+		double v = 0;
+		for (Hurricane h : hurricanes) {
+			v = Math.max(v, h.wind * h.envelope(Math.hypot(x - h.x, z - h.z)));
+		}
+		return v;
+	}
+
 	public double[] clouds(double x, double z) {
 		double deck = 0, high = 0;
 		for (int i = 0; i < systems.size(); i++) {
@@ -183,7 +192,7 @@ public final class Snapshot {
 		double tex = 0.7 + 0.6 * Noise.fbm((x - time * 0.04) / 320, (z + time * 0.01) / 320);
 		deck = Math.min(1, deck * 1.6 * tex + sheets(x, z)) * (1 - 0.8 * high);
 		deck = Math.max(deck, Math.max(inversion(x, z, high), blizzard(x, z)));
-		double heaps = Math.min(1, 0.55 * Noise.fbm(x / 700 + 13, z / 700 - 7) + 0.05) * (1 - 0.75 * high) * (1 - deck) * (1 - hurricaneCover(x, z));
+		double heaps = Math.min(1, 0.55 * Noise.fbm(x / 700 + 13, z / 700 - 7) + 0.05) * (1 - 0.75 * high) * (1 - deck) * (1 - hurricaneShield(x, z));
 		return new double[]{deck, heaps};
 	}
 
@@ -200,6 +209,14 @@ public final class Snapshot {
 		}
 		double n = Noise.fbm(x / 1500 - 5, z / 1500 + 9);
 		return Math.max(0, Math.min(0.9, (high - 0.2) * 1.6 * cold * (0.55 + n)));
+	}
+
+	private double hurricaneShield(double x, double z) {
+		double c = hurricaneCover(x, z);
+		for (Hurricane h : hurricanes) {
+			c = Math.max(c, h.shield(x, z));
+		}
+		return c;
 	}
 
 	public double hurricaneCover(double x, double z) {
@@ -229,6 +246,9 @@ public final class Snapshot {
 		for (StormCell c : cells) {
 			double dx = x - c.x, dz = z - c.z;
 			t = Math.max(t, c.intensity() * gauss(dx * dx + dz * dz, c.radius * 2.2));
+		}
+		for (Hurricane h : hurricanes) {
+			t = Math.max(t, 0.45 * Math.min(1, h.precip(x, z, time)));
 		}
 		return Math.min(1, t * 1.3);
 	}
@@ -261,6 +281,9 @@ public final class Snapshot {
 		for (PressureSystem p : systems) {
 			double dx = x - p.x, dz = z - p.z;
 			hpa += (p.low ? -1 : 1) * p.strength * p.envelope() * gauss(dx * dx + dz * dz, p.radius);
+		}
+		for (Hurricane h : hurricanes) {
+			hpa -= h.pressureDrop(Math.hypot(x - h.x, z - h.z));
 		}
 		return hpa;
 	}
